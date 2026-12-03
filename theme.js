@@ -11,10 +11,14 @@
   }
 
   const BITCHORD_ACCENT = "#FA243C";
-  const STORAGE_KEY = "aether:settings:v1";
+  const STORAGE_KEY = "aether:settings:v2";
   const DEFAULT_SETTINGS = {
-    accentMode: "bitchord",
-    glassStyle: "liquid",
+    accentMode: "bitchord",     // "bitchord" | "dynamic"
+    barColorMode: "album",      // "album" | "accent" | "white" | "custom"
+    barCustomColor: "#FA243C",
+    barStyle: "shimmer",        // "shimmer" | "clean"
+    playerMode: "minimal",      // "minimal" | "full"
+    glassStyle: "liquid",       // "liquid" | "frosted"
     ambientMotion: true,
     blurLyrics: true
   };
@@ -41,6 +45,10 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
+  function rgbToHex(r, g, b) {
+    return "#" + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("");
+  }
+
   function luminance(r, g, b) {
     const a = [r, g, b].map((v) => {
       v /= 255;
@@ -54,16 +62,24 @@
     if (!rgb) return BITCHORD_ACCENT;
     let [r, g, b] = rgb;
     const lum = luminance(r, g, b);
-    if (isDark && lum < 0.16) {
-      r = Math.round(r + (255 - r) * 0.42);
-      g = Math.round(g + (255 - g) * 0.42);
-      b = Math.round(b + (255 - b) * 0.42);
+    if (isDark && lum < 0.18) {
+      r = r + (255 - r) * 0.45;
+      g = g + (255 - g) * 0.45;
+      b = b + (255 - b) * 0.45;
     } else if (!isDark && lum > 0.55) {
-      r = Math.round(r * 0.62);
-      g = Math.round(g * 0.62);
-      b = Math.round(b * 0.62);
+      r *= 0.6;
+      g *= 0.6;
+      b *= 0.6;
     }
-    return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+    return rgbToHex(r, g, b);
+  }
+
+  function mixWithWhite(rgb, amount) {
+    return [
+      Math.round(rgb[0] + (255 - rgb[0]) * amount),
+      Math.round(rgb[1] + (255 - rgb[1]) * amount),
+      Math.round(rgb[2] + (255 - rgb[2]) * amount)
+    ];
   }
 
   function resolveArtworkUrl(item) {
@@ -101,6 +117,7 @@
   let activeBgLayer = 0;
   let currentCoverUrl = "";
   let currentTrackUri = "";
+  let lastAlbumColors = { c1: BITCHORD_ACCENT, c2: "#FF8A5C", c3: "#5E5CE6" };
 
   function ensureBackdrop() {
     if (backdropEl && document.body.contains(backdropEl)) return;
@@ -150,11 +167,40 @@
     root.setProperty("--aether-accent-rgb", `${rgb[0]}, ${rgb[1]}, ${rgb[2]}`);
   }
 
+  function applyProgressBarPalette(isDark) {
+    const root = document.documentElement.style;
+    let baseHex = BITCHORD_ACCENT;
+    let tipHex = null;
+
+    if (settings.barColorMode === "album") {
+      baseHex = ensureReadableAccent(lastAlbumColors.c1, isDark);
+      tipHex = ensureReadableAccent(lastAlbumColors.c2, isDark);
+    } else if (settings.barColorMode === "accent") {
+      baseHex = settings.accentMode === "dynamic"
+        ? ensureReadableAccent(lastAlbumColors.c1, isDark)
+        : BITCHORD_ACCENT;
+    } else if (settings.barColorMode === "white") {
+      baseHex = isDark ? "#FFFFFF" : "#141418";
+      tipHex = isDark ? "#E5E5EA" : "#3A3A44";
+    } else {
+      baseHex = ensureReadableAccent(settings.barCustomColor, isDark);
+    }
+
+    const rgb = hexToRgb(baseHex) || [250, 36, 60];
+    const tipRgb = hexToRgb(tipHex) || mixWithWhite(rgb, isDark ? 0.42 : 0.25);
+
+    root.setProperty("--aether-bar-c1", `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.86)`);
+    root.setProperty("--aether-bar-c2", `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
+    root.setProperty("--aether-bar-c3", `rgb(${tipRgb[0]}, ${tipRgb[1]}, ${tipRgb[2]})`);
+    root.setProperty("--aether-bar-glow", `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.48)`);
+  }
+
   async function updatePaletteForTrack(item) {
     const isDark = detectScheme();
     const uri = item?.uri || "";
     if (!uri || !window.Spicetify?.colorExtractor) {
       applyAccentColor(BITCHORD_ACCENT);
+      applyProgressBarPalette(isDark);
       return;
     }
     try {
@@ -162,6 +208,8 @@
       const c1 = colors?.VIBRANT || colors?.PROMINENT || "#FA243C";
       const c2 = colors?.LIGHT_VIBRANT || colors?.VIBRANT_NON_ALARMING || "#FF8A5C";
       const c3 = colors?.DARK_VIBRANT || colors?.DESATURATED || "#5E5CE6";
+      lastAlbumColors = { c1, c2, c3 };
+
       const r1 = hexToRgb(c1) || [250, 36, 60];
       const r2 = hexToRgb(c2) || [255, 138, 92];
       const r3 = hexToRgb(c3) || [94, 92, 230];
@@ -173,6 +221,7 @@
     } catch {
       applyAccentColor(BITCHORD_ACCENT);
     }
+    applyProgressBarPalette(isDark);
   }
 
   let tagScheduled = false;
@@ -190,6 +239,24 @@
       const mainView = document.querySelector(".Root__main-view") || document.querySelector("main")?.closest(".Root__top-container > div");
       if (mainView) mainView.setAttribute("data-aether-role", "main-view");
 
+      // Self-healing tagger for Search Dropdown so background never bleeds through
+      const recentSearchEl = document.querySelector('[aria-label*="Recent searches" i], [data-testid="recent-searches"], [data-testid="search-results-popover"]');
+      if (recentSearchEl) {
+        const popover = recentSearchEl.closest('[data-floating-ui-portal] > div, [role="listbox"], .main-globalNav-searchSection > div > div') || recentSearchEl;
+        const rect = popover.getBoundingClientRect();
+        if (rect.width > 120 && rect.width < window.innerWidth * 0.8) {
+          popover.setAttribute("data-aether-role", "search-popover");
+        }
+      }
+
+      // Sync active state on Spotify's native Lyrics button (since Aether replaces it)
+      const nativeLyricsBtn = document.querySelector('button[data-testid="lyrics-button"]');
+      if (nativeLyricsBtn) {
+        nativeLyricsBtn.classList.toggle("is-aether-active", lyState.open);
+        nativeLyricsBtn.setAttribute("aria-pressed", lyState.open ? "true" : "false");
+      }
+
+      // Floating Player Pill
       const playerOuter = document.querySelector(".Root__now-playing-bar") || document.querySelector('footer[data-testid="now-playing-bar"]');
       if (playerOuter) {
         playerOuter.setAttribute("data-aether-role", "player-outer");
@@ -231,6 +298,7 @@
   let durationMs = 1;
   let isPlaying = false;
   let rafId = 0;
+  let lastFrameMs = performance.now();
 
   function syncClockFromPlayer() {
     try {
@@ -302,7 +370,7 @@
 
   async function fetchLyricsForItem(item) {
     const uri = item?.uri || "";
-    if (!uri) return { kind: "none", lines: [], source: "" };
+    if (!uri) return { kind: "none", lines: [] };
     if (lyricsCache.has(uri)) return lyricsCache.get(uri);
 
     const title = item?.name || item?.metadata?.title || "";
@@ -341,14 +409,14 @@
             }).filter((l) => l.text.length > 0);
 
             if (parsed.length) {
-              const result = { kind: "synced", lines: buildTimelineWithInterludes(parsed), source: "Spotify" };
+              const result = { kind: "synced", lines: buildTimelineWithInterludes(parsed) };
               cacheSet(uri, result);
               return result;
             }
           } else {
             const unsynced = ly.lines.map((l) => ({ timeMs: 0, text: String(l.words || "").trim() })).filter((l) => l.text.length > 0);
             if (unsynced.length) {
-              const result = { kind: "unsynced", lines: unsynced, source: "Spotify" };
+              const result = { kind: "unsynced", lines: unsynced };
               cacheSet(uri, result);
               return result;
             }
@@ -378,14 +446,14 @@
         }
 
         if (data?.instrumental) {
-          const result = { kind: "instrumental", lines: [], source: "LRCLIB" };
+          const result = { kind: "instrumental", lines: [] };
           cacheSet(uri, result);
           return result;
         }
         if (data?.syncedLyrics) {
           const parsed = parseLrc(data.syncedLyrics);
           if (parsed.length) {
-            const result = { kind: "synced", lines: buildTimelineWithInterludes(parsed), source: "LRCLIB" };
+            const result = { kind: "synced", lines: buildTimelineWithInterludes(parsed) };
             cacheSet(uri, result);
             return result;
           }
@@ -393,7 +461,7 @@
         if (data?.plainLyrics) {
           const plain = data.plainLyrics.split(/\r?\n/).map((t) => t.trim()).filter(Boolean).map((text) => ({ timeMs: 0, text }));
           if (plain.length) {
-            const result = { kind: "unsynced", lines: plain, source: "LRCLIB" };
+            const result = { kind: "unsynced", lines: plain };
             cacheSet(uri, result);
             return result;
           }
@@ -401,22 +469,21 @@
       } catch {}
     }
 
-    const empty = { kind: "none", lines: [], source: "" };
+    const empty = { kind: "none", lines: [] };
     cacheSet(uri, empty);
     return empty;
   }
 
   const ICONS = {
-    lyrics: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6.6l-4.7 3.5A1 1 0 0 1 6 20.7V18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 4.5a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg>',
-    close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    gear: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-    play: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>',
-    pause: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>',
+    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    gear: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>',
+    pause: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>',
     prev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>',
     next: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
-    shuffle: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
-    repeat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
-    heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+    shuffle: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
+    repeat: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    heart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
   };
 
   let lyOverlay = null;
@@ -431,7 +498,6 @@
     scrollTargetTop: 0,
     draggingScrub: false
   };
-  let playbarBtn = null;
 
   function buildLyricsOverlay() {
     if (lyOverlay) return;
@@ -484,12 +550,10 @@
     titleEl.className = "aether-ly-title";
     const artistEl = document.createElement("div");
     artistEl.className = "aether-ly-artist";
-    const badgeEl = document.createElement("div");
-    badgeEl.className = "aether-ly-badge";
-    titles.append(titleEl, artistEl, badgeEl);
+    titles.append(titleEl, artistEl);
 
     const heartBtn = document.createElement("button");
-    heartBtn.className = "aether-glass-btn aether-glass-btn--icon";
+    heartBtn.className = "aether-ly-heart";
     heartBtn.title = "Like / Save Track";
     heartBtn.innerHTML = ICONS.heart;
     heartBtn.addEventListener("click", () => {
@@ -605,7 +669,7 @@
     lyOverlay.append(bg, topActions, left, right);
     document.body.appendChild(lyOverlay);
 
-    lyEls = { bgImg, coverGlow, coverImg, titleEl, artistEl, badgeEl, heartBtn, elapsedEl, remainEl, shuffleBtn, playBtn, repeatBtn, scrollEl, resyncBtn };
+    lyEls = { bgImg, coverGlow, coverImg, titleEl, artistEl, heartBtn, elapsedEl, remainEl, shuffleBtn, playBtn, repeatBtn, scrollEl, resyncBtn };
   }
 
   function syncLyricsTransportState() {
@@ -616,8 +680,21 @@
     try {
       lyEls.shuffleBtn.classList.toggle("is-active", Boolean(Spicetify.Player.getShuffle()));
       lyEls.repeatBtn.classList.toggle("is-active", (Spicetify.Player.getRepeat() || 0) > 0);
-      lyEls.heartBtn.style.color = Spicetify.Player.getHeart() ? "var(--aether-accent)" : "";
+      lyEls.heartBtn.classList.toggle("is-loved", Boolean(Spicetify.Player.getHeart()));
     } catch {}
+  }
+
+  function renderEmptyState(title, subtitle) {
+    const box = document.createElement("div");
+    box.className = "aether-ly-empty-card";
+    const t = document.createElement("div");
+    t.className = "aether-ly-empty-title";
+    t.textContent = title;
+    const s = document.createElement("div");
+    s.className = "aether-ly-empty-sub";
+    s.textContent = subtitle;
+    box.append(t, s);
+    lyEls.scrollEl.appendChild(box);
   }
 
   function renderLyricsLines(payload) {
@@ -631,25 +708,12 @@
     lyEls.scrollEl.innerHTML = "";
     lyEls.scrollEl.scrollTop = 0;
 
-    if (payload.source) {
-      lyEls.badgeEl.style.display = "inline-flex";
-      lyEls.badgeEl.textContent = payload.kind === "synced" ? `Synced • ${payload.source}` : payload.kind === "unsynced" ? `Lyrics • ${payload.source}` : payload.source;
-    } else {
-      lyEls.badgeEl.style.display = "none";
-    }
-
     if (payload.kind === "instrumental") {
-      const msg = document.createElement("div");
-      msg.className = "aether-ly-empty";
-      msg.textContent = "Instrumental track — enjoy the music.";
-      lyEls.scrollEl.appendChild(msg);
+      renderEmptyState("Instrumental", "Sit back and enjoy the music.");
       return;
     }
     if (!lyState.lines.length) {
-      const msg = document.createElement("div");
-      msg.className = "aether-ly-empty";
-      msg.textContent = "No lyrics found for this track yet.";
-      lyEls.scrollEl.appendChild(msg);
+      renderEmptyState("Lyrics Not Available", "Enjoy the track — lyrics haven’t been synced for this song yet.");
       return;
     }
 
@@ -695,7 +759,7 @@
             Spicetify.Player.seek(line.timeMs);
             anchorPosMs = line.timeMs;
             anchorPerfMs = performance.now();
-            updateLyricsFrame(line.timeMs, true);
+            updateLyricsFrame(line.timeMs, true, 0.016);
           } catch {}
         });
       }
@@ -704,7 +768,7 @@
     });
 
     lyEls.scrollEl.appendChild(frag);
-    if (payload.kind === "synced") updateLyricsFrame(getInterpolatedMs(), true);
+    if (payload.kind === "synced") updateLyricsFrame(getInterpolatedMs(), true, 0.016);
   }
 
   async function refreshLyricsOverlayForTrack(item) {
@@ -718,9 +782,8 @@
       lyEls.bgImg.src = cover;
       lyEls.coverGlow.style.backgroundImage = `url("${cover}")`;
     }
-    lyEls.badgeEl.style.display = "inline-flex";
-    lyEls.badgeEl.textContent = "Loading lyrics…";
-    lyEls.scrollEl.innerHTML = '<div class="aether-ly-empty">Searching lyrics…</div>';
+    lyEls.scrollEl.innerHTML = "";
+    renderEmptyState("Loading Lyrics…", "Syncing timing with track");
     const result = await fetchLyricsForItem(item);
     if (token !== lyricsLoadToken) return;
     renderLyricsLines(result);
@@ -731,7 +794,7 @@
     let lo = 0, hi = lines.length - 1, best = -1;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      if (lines[mid].timeMs <= ms + 120) { best = mid; lo = mid + 1; }
+      if (lines[mid].timeMs <= ms + 130) { best = mid; lo = mid + 1; }
       else hi = mid - 1;
     }
     return best;
@@ -741,7 +804,7 @@
     const node = lyState.lineNodes[idx];
     if (!node || !lyEls.scrollEl) return;
     const sc = lyEls.scrollEl;
-    const target = Math.max(0, node.offsetTop - sc.clientHeight * 0.34 + node.offsetHeight * 0.5);
+    const target = Math.max(0, node.offsetTop - sc.clientHeight * 0.3 + node.offsetHeight * 0.5);
     lyState.scrollTargetTop = target;
     if (instant) sc.scrollTop = target;
   }
@@ -753,21 +816,23 @@
       const dist = activeIdx < 0 ? 4 : Math.abs(i - activeIdx);
       const isAct = i === activeIdx;
       el.classList.toggle("is-active", isAct);
+      el.classList.toggle("is-passed", activeIdx >= 0 && i < activeIdx);
+
       if (el.classList.contains("aether-ly-line")) {
         if (!settings.blurLyrics) {
           el.setAttribute("data-dist", isAct ? "0" : "1");
           el.style.filter = "blur(0px)";
         } else {
           el.style.filter = "";
-          if (dist <= 3) el.setAttribute("data-dist", String(dist));
+          if (dist <= 2) el.setAttribute("data-dist", String(dist));
           else el.removeAttribute("data-dist");
         }
-        el.style.setProperty("--stagger", `${dist <= 5 ? Math.min(220, dist * 38) : 0}ms`);
+        el.style.setProperty("--stagger", `${dist <= 3 ? dist * 22 : 0}ms`);
       }
     }
   }
 
-  function updateLyricsFrame(posMs, forceSnap = false) {
+  function updateLyricsFrame(posMs, forceSnap = false, dtSec = 0.016) {
     if (!lyState.open || !lyOverlay) return;
     if (!lyState.draggingScrub) {
       const ratio = durationMs > 0 ? Math.min(1, Math.max(0, posMs / durationMs)) : 0;
@@ -784,11 +849,15 @@
       if (nextIdx >= 0 && performance.now() > lyState.manualScrollUntil) centerLineAtIndex(nextIdx, forceSnap);
     }
 
+    // Frame-rate independent exponential spring scroll (fast & silky at 60/120/240Hz)
     if (lyState.activeIdx >= 0 && performance.now() > lyState.manualScrollUntil && !forceSnap) {
       lyEls.resyncBtn.classList.remove("is-visible");
       const sc = lyEls.scrollEl;
       const diff = lyState.scrollTargetTop - sc.scrollTop;
-      if (Math.abs(diff) > 0.5) sc.scrollTop += diff * 0.12;
+      if (Math.abs(diff) > 0.4) {
+        const factor = 1 - Math.exp(-13 * dtSec);
+        sc.scrollTop += diff * factor;
+      }
     }
 
     if (lyState.activeIdx >= 0) {
@@ -815,36 +884,51 @@
     if (next === lyState.open) return;
     lyState.open = next;
     lyOverlay.classList.toggle("is-open", next);
-    if (playbarBtn) playbarBtn.active = next;
+    tagLayoutContainers();
     if (next) {
       syncClockFromPlayer();
       syncLyricsTransportState();
       refreshLyricsOverlayForTrack(Spicetify.Player.data?.item);
+      lastFrameMs = performance.now();
       startAnimationLoop();
     }
   }
 
-  function animationStep() {
+  function animationStep(now) {
     rafId = 0;
     if (document.hidden) return;
+    const dtSec = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
+    lastFrameMs = now;
+
     const posMs = getInterpolatedMs();
     const ratio = durationMs > 0 ? Math.min(1, Math.max(0, posMs / durationMs)) : 0;
     document.documentElement.style.setProperty("--aether-progress-ratio", ratio.toFixed(4));
-    if (lyState.open) updateLyricsFrame(posMs, false);
+    if (lyState.open) updateLyricsFrame(posMs, false, dtSec);
     if (isPlaying || lyState.open) rafId = requestAnimationFrame(animationStep);
   }
 
   function startAnimationLoop() {
-    if (!rafId && !document.hidden) rafId = requestAnimationFrame(animationStep);
+    if (!rafId && !document.hidden) {
+      lastFrameMs = performance.now();
+      rafId = requestAnimationFrame(animationStep);
+    }
   }
 
+  /* --------------------------------------------------------------------------
+     SETTINGS MODAL (WITH PROGRESS BAR COLOR PICKER & PLAYER CLUTTER TOGGLE)
+     -------------------------------------------------------------------------- */
   let settingsModalEl = null;
+  let customRowEl = null;
+
   function applySettingsToDOM() {
     const html = document.documentElement;
     html.setAttribute("data-aether-glass", settings.glassStyle);
     html.setAttribute("data-aether-motion", settings.ambientMotion ? "on" : "off");
+    html.setAttribute("data-aether-bar-style", settings.barStyle);
+    html.setAttribute("data-aether-player", settings.playerMode);
     updatePaletteForTrack(Spicetify.Player.data?.item);
     if (lyState.open) applyLineDepthClasses(lyState.activeIdx);
+    if (customRowEl) customRowEl.style.display = settings.barColorMode === "custom" ? "flex" : "none";
   }
 
   function buildSettingsModal() {
@@ -853,6 +937,7 @@
     settingsModalEl.id = "aether-settings-modal";
     const card = document.createElement("div");
     card.className = "aether-settings-card";
+
     const head = document.createElement("div");
     head.className = "aether-settings-head";
     const h2 = document.createElement("h2");
@@ -864,9 +949,9 @@
     head.append(h2, closeBtn);
     card.appendChild(head);
 
-    const makeSegRow = (title, desc, options, getVal, setVal) => {
+    const makeSegRow = (title, desc, options, getVal, setVal, stack = false) => {
       const row = document.createElement("div");
-      row.className = "aether-setting-row";
+      row.className = stack ? "aether-setting-row aether-setting-row--stack" : "aether-setting-row";
       const left = document.createElement("div");
       const lbl = document.createElement("div");
       lbl.className = "aether-setting-label";
@@ -893,10 +978,81 @@
       return row;
     };
 
-    card.appendChild(makeSegRow("Accent Color", "BitChord Crimson or album cover dynamic tint", [["bitchord", "BitChord"], ["dynamic", "Dynamic"]], () => settings.accentMode, (v) => (settings.accentMode = v)));
-    card.appendChild(makeSegRow("Glass Style", "Pointer specular refraction vs calm frosted glass", [["liquid", "Liquid"], ["frosted", "Frosted"]], () => settings.glassStyle, (v) => (settings.glassStyle = v)));
-    card.appendChild(makeSegRow("Ambient Mesh Motion", "Slow drifting cover art color blobs", [[true, "On"], [false, "Off"]], () => settings.ambientMotion, (v) => (settings.ambientMotion = v)));
-    card.appendChild(makeSegRow("Lyrics Depth Blur", "Apple Music style focus blur on inactive lines", [[true, "On"], [false, "Off"]], () => settings.blurLyrics, (v) => (settings.blurLyrics = v)));
+    card.appendChild(
+      makeSegRow(
+        "Progress Bar Color",
+        "Match album cover, theme accent, Apple white, or pick any color",
+        [
+          ["album", "Album Cover"],
+          ["accent", "Accent"],
+          ["white", "Apple White"],
+          ["custom", "Custom"]
+        ],
+        () => settings.barColorMode,
+        (v) => (settings.barColorMode = v),
+        true
+      )
+    );
+
+    // Custom Swatches + Hex Color Picker
+    customRowEl = document.createElement("div");
+    customRowEl.className = "aether-setting-row";
+    customRowEl.style.display = settings.barColorMode === "custom" ? "flex" : "none";
+    const cLeft = document.createElement("div");
+    const cLbl = document.createElement("div");
+    cLbl.className = "aether-setting-label";
+    cLbl.textContent = "Custom Bar Color";
+    const cDesc = document.createElement("div");
+    cDesc.className = "aether-setting-desc";
+    cDesc.textContent = "Choose a preset or use the color wheel";
+    cLeft.append(cLbl, cDesc);
+
+    const swatchWrap = document.createElement("div");
+    swatchWrap.className = "aether-swatches";
+    const PRESETS = ["#FA243C", "#0A84FF", "#BF5AF2", "#30D158", "#FF9F0A", "#64D2FF"];
+    const swatchBtns = [];
+    const colorInput = document.createElement("input");
+    colorInput.type = "color";
+    colorInput.className = "aether-color-picker";
+    colorInput.value = settings.barCustomColor;
+
+    const refreshSwatchActive = () => {
+      swatchBtns.forEach((btn) =>
+        btn.classList.toggle("is-active", btn.dataset.hex.toLowerCase() === settings.barCustomColor.toLowerCase())
+      );
+      colorInput.value = settings.barCustomColor;
+    };
+
+    PRESETS.forEach((hex) => {
+      const s = document.createElement("button");
+      s.className = "aether-swatch";
+      s.dataset.hex = hex;
+      s.style.background = hex;
+      s.addEventListener("click", () => {
+        settings.barCustomColor = hex;
+        refreshSwatchActive();
+        saveSettings();
+      });
+      swatchWrap.appendChild(s);
+      swatchBtns.push(s);
+    });
+
+    colorInput.addEventListener("input", () => {
+      settings.barCustomColor = colorInput.value;
+      refreshSwatchActive();
+      saveSettings();
+    });
+    swatchWrap.appendChild(colorInput);
+    refreshSwatchActive();
+    customRowEl.append(cLeft, swatchWrap);
+    card.appendChild(customRowEl);
+
+    card.appendChild(makeSegRow("Progress Bar Effect", "Liquid shimmer glow or clean solid bar", [["shimmer", "Liquid"], ["clean", "Clean"]], () => settings.barStyle, (v) => (settings.barStyle = v)));
+    card.appendChild(makeSegRow("Player Controls", "Hide redundant icons for a clean Apple pill", [["minimal", "Minimal"], ["full", "Full"]], () => settings.playerMode, (v) => (settings.playerMode = v)));
+    card.appendChild(makeSegRow("Theme Accent", "BitChord Crimson or dynamic cover tint", [["bitchord", "BitChord"], ["dynamic", "Dynamic"]], () => settings.accentMode, (v) => (settings.accentMode = v)));
+    card.appendChild(makeSegRow("Glass Style", "Pointer specular refraction vs frosted", [["liquid", "Liquid"], ["frosted", "Frosted"]], () => settings.glassStyle, (v) => (settings.glassStyle = v)));
+    card.appendChild(makeSegRow("Ambient Motion", "Slow cover art orbs in background", [[true, "On"], [false, "Off"]], () => settings.ambientMotion, (v) => (settings.ambientMotion = v)));
+    card.appendChild(makeSegRow("Lyrics Depth Blur", "Focus blur on inactive lyrics lines", [[true, "On"], [false, "Off"]], () => settings.blurLyrics, (v) => (settings.blurLyrics = v)));
 
     settingsModalEl.appendChild(card);
     settingsModalEl.addEventListener("click", (e) => { if (e.target === settingsModalEl) closeSettingsModal(); });
@@ -906,10 +1062,31 @@
   function openSettingsModal() { buildSettingsModal(); settingsModalEl.classList.add("is-open"); }
   function closeSettingsModal() { if (settingsModalEl) settingsModalEl.classList.remove("is-open"); }
 
-  function registerMenusAndButtons() {
+  function hookNativeLyricsAndMenus() {
+    // Intercept Spotify's built-in Lyrics button so ONE button opens Aether Lyrics
+    document.addEventListener(
+      "click",
+      (e) => {
+        const btn = e.target?.closest?.('button[data-testid="lyrics-button"]');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setLyricsOpen(!lyState.open);
+      },
+      true
+    );
+
+    // If anything navigates to /lyrics route, open Aether Lyrics and bounce back
     try {
-      playbarBtn = new Spicetify.Playbar.Button("Aether Lyrics (Alt+L)", ICONS.lyrics, () => setLyricsOpen(!lyState.open), false, false);
+      Spicetify.Platform.History.listen((loc) => {
+        if (loc?.pathname === "/lyrics") {
+          setLyricsOpen(true);
+          try { Spicetify.Platform.History.goBack(); } catch {}
+        }
+      });
     } catch {}
+
+    // Profile menu fallback
     try {
       if (Spicetify.Menu?.SubMenu && Spicetify.Menu?.Item) {
         new Spicetify.Menu.SubMenu("Aether (BitChord)", [
@@ -937,7 +1114,7 @@
   ensureBackdrop();
   applySettingsToDOM();
   tagLayoutContainers();
-  registerMenusAndButtons();
+  hookNativeLyricsAndMenus();
   handleTrackChange();
 
   new MutationObserver(() => tagLayoutContainers()).observe(document.body, { childList: true, subtree: true });
