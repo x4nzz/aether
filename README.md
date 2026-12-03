@@ -2,13 +2,11 @@
 
 A BitChord & Apple Music Liquid Glass theme for Spicetify.
 
-## Manual Installation (Windows PowerShell)
+## Installation (Windows PowerShell)
 
 ~~~powershell
 $themesDir = Join-Path (Split-Path (spicetify -c)) "Themes"
-git clone https://github.com/x4nzz/aether.git "$env:TEMP\aether-tmp"
-Copy-Item -Recurse -Force "$env:TEMP\aether-tmp\Aether" "$themesDir\Aether"
-Remove-Item -Recurse -Force "$env:TEMP\aether-tmp"
+git clone https://github.com/x4nzz/aether.git "$themesDir\Aether"
 
 spicetify config current_theme Aether
 spicetify config color_scheme BitChordDark
