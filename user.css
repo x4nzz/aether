@@ -1,12 +1,4 @@
-/* Apple San Francisco Webfont + Inter Fallback */
-@font-face {
-  font-family: "SF Pro Display";
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-  src: local("SF Pro Display Thin"), local("SFProDisplay-Thin"),
-    url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-thin-webfont.woff2") format("woff2");
-}
+/* Apple San Francisco Webfont + System Fallback */
 @font-face {
   font-family: "SF Pro Display";
   font-weight: 400;
@@ -45,57 +37,55 @@
   --aether-accent: #fa243c;
   --aether-accent-rgb: 250, 36, 60;
 
-  /* Customizable Progress Bar tokens (driven live by theme.js) */
-  --aether-bar-c1: rgba(250, 36, 60, 0.88);
+  /* Customizable Progress Bar Tokens */
+  --aether-bar-c1: rgba(250, 36, 60, 0.9);
   --aether-bar-c2: #fa243c;
   --aether-bar-c3: #ff8293;
-  --aether-bar-glow: rgba(250, 36, 60, 0.5);
+  --aether-bar-glow: rgba(250, 36, 60, 0.45);
 
-  /* Ambient cover palette */
-  --aether-c1: rgba(250, 36, 60, 0.34);
-  --aether-c2: rgba(255, 138, 92, 0.24);
-  --aether-c3: rgba(94, 92, 230, 0.22);
+  /* Ambient Mesh Tokens */
+  --aether-c1: rgba(250, 36, 60, 0.26);
+  --aether-c2: rgba(255, 138, 92, 0.18);
+  --aether-c3: rgba(94, 92, 230, 0.16);
 
-  /* Dark Liquid Glass tokens */
-  --aether-bg-scrim: rgba(9, 9, 13, 0.74);
-  --aether-glass-panel: rgba(16, 16, 21, 0.56);
-  --aether-glass-elevated: rgba(22, 22, 28, 0.74);
-  --aether-glass-pill: rgba(20, 20, 26, 0.68);
-  --aether-glass-popover: rgba(18, 18, 24, 0.94);
-  --aether-row-hover: rgba(255, 255, 255, 0.065);
-  --aether-hairline: rgba(255, 255, 255, 0.075);
-  --aether-hairline-strong: rgba(255, 255, 255, 0.14);
-  --aether-specular: rgba(255, 255, 255, 0.24);
+  /* Dark Apple Glass Tokens (lightweight GPU footprint) */
+  --aether-bg-base: #0a0a0e;
+  --aether-glass-panel: rgba(16, 16, 21, 0.72);
+  --aether-glass-elevated: rgba(22, 22, 28, 0.82);
+  --aether-glass-pill: rgba(22, 22, 28, 0.74);
+  --aether-glass-popover: rgba(20, 20, 26, 0.95);
+  --aether-row-hover: rgba(255, 255, 255, 0.06);
+  --aether-hairline: rgba(255, 255, 255, 0.07);
+  --aether-hairline-strong: rgba(255, 255, 255, 0.13);
+  --aether-specular: rgba(255, 255, 255, 0.22);
   --aether-text: #f5f5f7;
   --aether-subtext: rgba(235, 235, 245, 0.62);
-  --aether-blur: blur(28px) saturate(165%);
-  --aether-blur-pill: blur(36px) saturate(190%) brightness(1.06);
-  --aether-shadow: 0 20px 52px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.36);
+  --aether-blur: blur(14px) saturate(140%);
+  --aether-blur-pill: blur(22px) saturate(165%);
+  --aether-shadow: 0 18px 44px rgba(0, 0, 0, 0.56), 0 4px 14px rgba(0, 0, 0, 0.34);
 
   --aether-mx: 50%;
   --aether-my: 0%;
-  --aether-progress-ratio: 0;
 }
 
 html[data-aether-scheme="light"] {
-  --aether-bg-scrim: rgba(244, 244, 248, 0.72);
-  --aether-glass-panel: rgba(246, 246, 250, 0.64);
-  --aether-glass-elevated: rgba(255, 255, 255, 0.76);
-  --aether-glass-pill: rgba(250, 250, 253, 0.76);
-  --aether-glass-popover: rgba(250, 250, 254, 0.94);
-  --aether-row-hover: rgba(0, 0, 0, 0.055);
-  --aether-hairline: rgba(0, 0, 0, 0.08);
-  --aether-hairline-strong: rgba(0, 0, 0, 0.14);
-  --aether-specular: rgba(255, 255, 255, 0.78);
+  --aether-bg-base: #f2f2f7;
+  --aether-glass-panel: rgba(246, 246, 250, 0.76);
+  --aether-glass-elevated: rgba(255, 255, 255, 0.84);
+  --aether-glass-pill: rgba(250, 250, 253, 0.8);
+  --aether-glass-popover: rgba(250, 250, 254, 0.96);
+  --aether-row-hover: rgba(0, 0, 0, 0.05);
+  --aether-hairline: rgba(0, 0, 0, 0.075);
+  --aether-hairline-strong: rgba(0, 0, 0, 0.13);
+  --aether-specular: rgba(255, 255, 255, 0.75);
   --aether-text: #141418;
   --aether-subtext: rgba(20, 20, 28, 0.64);
-  --aether-blur-pill: blur(34px) saturate(185%) brightness(1.02);
-  --aether-shadow: 0 16px 42px rgba(0, 0, 0, 0.16), 0 4px 14px rgba(0, 0, 0, 0.08);
+  --aether-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 html[data-aether-glass="frosted"] {
-  --aether-blur: blur(20px) saturate(135%);
-  --aether-blur-pill: blur(24px) saturate(145%);
+  --aether-blur: blur(10px) saturate(120%);
+  --aether-blur-pill: blur(16px) saturate(135%);
 }
 
 :root, .encore-dark-theme, .encore-light-theme, .Root, body {
@@ -103,10 +93,10 @@ html[data-aether-glass="frosted"] {
   --encore-title-font-stack: var(--aether-font) !important;
   --background-base: transparent !important;
   --background-highlight: var(--aether-row-hover) !important;
-  --background-press: rgba(255, 255, 255, 0.11) !important;
+  --background-press: rgba(255, 255, 255, 0.1) !important;
   --background-elevated-base: var(--aether-glass-popover) !important;
   --background-elevated-highlight: rgba(255, 255, 255, 0.08) !important;
-  --background-tinted-base: rgba(255, 255, 255, 0.06) !important;
+  --background-tinted-base: rgba(255, 255, 255, 0.055) !important;
   --background-unsafe-for-overlay: transparent !important;
   --essential-bright-accent: var(--aether-accent) !important;
   --text-bright-accent: var(--aether-accent) !important;
@@ -118,58 +108,23 @@ body, button, input, textarea {
 }
 
 /* ==========================================================================
-   DYNAMIC AMBIENT LIQUID BACKDROP
+   ZERO-LAG AMBIENT BACKDROP (STATIC GRADIENT MESH — ZERO BLUR FILTERS)
    ========================================================================== */
 #aether-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
-  background: var(--spice-main, #0b0b0e);
-}
-#aether-backdrop .aether-bg-layer {
-  position: absolute;
-  inset: -14%;
-  width: 128%;
-  height: 128%;
-  object-fit: cover;
-  filter: blur(82px) saturate(170%) brightness(0.6);
-  opacity: 0;
-  transform: scale(1.08);
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
-}
-html[data-aether-scheme="light"] #aether-backdrop .aether-bg-layer {
-  filter: blur(82px) saturate(160%) brightness(1.18);
-}
-#aether-backdrop .aether-bg-layer.is-visible { opacity: 0.72; }
-#aether-backdrop .aether-orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(95px);
-  opacity: 0.72;
-  will-change: transform;
-  animation: aether-orb-float 24s ease-in-out infinite alternate;
-}
-#aether-backdrop .aether-orb--1 { width: 56vw; height: 56vw; top: -18vw; left: -10vw; background: radial-gradient(circle, var(--aether-c1), transparent 70%); }
-#aether-backdrop .aether-orb--2 { width: 52vw; height: 52vw; bottom: -20vw; right: -10vw; background: radial-gradient(circle, var(--aether-c2), transparent 70%); animation-duration: 30s; animation-delay: -9s; }
-#aether-backdrop .aether-orb--3 { width: 44vw; height: 44vw; top: 28%; left: 34%; background: radial-gradient(circle, var(--aether-c3), transparent 72%); animation-duration: 34s; animation-delay: -4s; }
-#aether-backdrop .aether-scrim { position: absolute; inset: 0; background: var(--aether-bg-scrim); }
-
-@keyframes aether-orb-float {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(4%, -3%, 0) scale(1.08); }
-  100% { transform: translate3d(-3%, 4%, 0) scale(0.96); }
-}
-html[data-aether-motion="off"] #aether-backdrop .aether-orb,
-html[data-aether-playing="false"] #aether-backdrop .aether-orb { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  #aether-backdrop .aether-orb { animation: none !important; }
+  background-color: var(--aether-bg-base);
+  background-image:
+    radial-gradient(ellipse 68% 58% at 18% 15%, var(--aether-c1), transparent 72%),
+    radial-gradient(ellipse 64% 56% at 82% 84%, var(--aether-c2), transparent 72%),
+    radial-gradient(ellipse 52% 48% at 54% 48%, var(--aether-c3), transparent 74%);
+  transition: background-color 0.4s ease;
 }
 
 /* ==========================================================================
-   APP SHELL, TOPBAR, SIDEBARS & SEARCH DROPDOWN FIX
+   APP SHELL, TOPBAR, SIDEBARS & POPOVERS
    ========================================================================== */
 html, body, #main, .Root, .Root__top-container, .Root__main-view,
 .main-view-container, .main-view-container__scroll-node,
@@ -186,23 +141,21 @@ html, body, #main, .Root, .Root__top-container, .Root__main-view,
 .Root__globalNav, .main-globalNav-globalNav, .Root__top-bar,
 .main-topBar-container, [data-testid="global-nav-bar"], [data-aether-role="global-nav"] {
   background: var(--aether-glass-panel) !important;
-  -webkit-backdrop-filter: var(--aether-blur) !important;
-  backdrop-filter: var(--aether-blur) !important;
   border-bottom: 1px solid var(--aether-hairline) !important;
 }
 
-/* Search Input Capsule (clean border, no jarring red box) */
+/* Clean Borderless Apple Search Pill */
 .main-globalNav-searchInputContainer input,
 .main-globalNav-searchSection input,
 [data-testid="search-input"],
 .x-searchInput-searchInputInput {
   background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 9999px !important;
   color: var(--aether-text) !important;
   box-shadow: none !important;
   outline: none !important;
-  transition: border-color 0.2s ease, background-color 0.2s ease !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease !important;
 }
 .main-globalNav-searchInputContainer form,
 .main-globalNav-searchSection form,
@@ -214,16 +167,16 @@ html, body, #main, .Root, .Root__top-container, .Root__main-view,
 html[data-aether-scheme="light"] .main-globalNav-searchInputContainer input,
 html[data-aether-scheme="light"] [data-testid="search-input"] {
   background: rgba(0, 0, 0, 0.055) !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
+  border-color: rgba(0, 0, 0, 0.07) !important;
 }
 .main-globalNav-searchInputContainer input:focus,
 [data-testid="search-input"]:focus {
   background: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.26) !important;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow: none !important;
 }
 
-/* Search Dropdown / Popover Fix — prevents underlying cards bleeding through */
+/* Solid Frosted Popovers & Search Dropdown */
 [data-aether-role="search-popover"],
 .main-globalNav-searchResults,
 [data-testid="search-results-popover"],
@@ -231,11 +184,11 @@ html[data-aether-scheme="light"] [data-testid="search-input"] {
 [data-floating-ui-portal] > div[tabindex="-1"],
 [role="listbox"] {
   background: var(--aether-glass-popover) !important;
-  -webkit-backdrop-filter: blur(44px) saturate(185%) !important;
-  backdrop-filter: blur(44px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
   border: 1px solid var(--aether-hairline-strong) !important;
   border-radius: 18px !important;
-  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78) !important;
   z-index: 95 !important;
 }
 
@@ -243,8 +196,6 @@ html[data-aether-scheme="light"] [data-testid="search-input"] {
 .Root__nav-bar, #Desktop_LeftSidebar_Id, .main-yourLibraryX-libraryContainer,
 .main-yourLibraryX-entryPoints, [data-aether-role="left-sidebar"] {
   background: var(--aether-glass-panel) !important;
-  -webkit-backdrop-filter: var(--aether-blur) !important;
-  backdrop-filter: var(--aether-blur) !important;
   border-right: 1px solid var(--aether-hairline) !important;
 }
 .main-yourLibraryX-libraryContainer, .main-yourLibraryX-entryPoints { border-radius: 0 !important; border-right: none !important; }
@@ -254,7 +205,7 @@ html[data-aether-scheme="light"] [data-testid="search-input"] {
 .main-yourLibraryX-listItem a, .main-yourLibraryX-listItem [role="button"],
 .main-rootlist-rootlistItemLink {
   border-radius: 10px !important;
-  transition: background-color 0.18s ease, color 0.18s ease !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
 }
 .main-navBar-navBarLink:hover, .main-yourLibraryX-navLink:hover,
 .main-yourLibraryX-listItem:hover { background: var(--aether-row-hover) !important; }
@@ -263,23 +214,19 @@ html[data-aether-scheme="light"] [data-testid="search-input"] {
 .main-yourLibraryX-navLinkActive, .main-rootlist-rootlistItemLinkActive,
 .main-collectionLinkButton-selected {
   background: rgba(255, 255, 255, 0.1) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   color: var(--aether-text) !important;
 }
-html[data-aether-scheme="light"] .main-navBar-navBarLinkActive,
-html[data-aether-scheme="light"] .main-yourLibraryX-navLinkActive { background: rgba(0, 0, 0, 0.07) !important; }
 .main-navBar-navBarLinkActive svg, .main-yourLibraryX-navLinkActive svg,
 .main-rootlist-rootlistItemLinkActive svg { color: var(--aether-accent) !important; fill: currentColor !important; }
 
-.Root__main-view, [data-aether-role="main-view"] { background: rgba(10, 10, 14, 0.25) !important; }
+.Root__main-view, [data-aether-role="main-view"] { background: rgba(10, 10, 14, 0.22) !important; }
 html[data-aether-scheme="light"] .Root__main-view,
-html[data-aether-scheme="light"] [data-aether-role="main-view"] { background: rgba(255, 255, 255, 0.18) !important; }
-.main-view-container__scroll-node, .os-viewport { padding-bottom: 116px !important; }
+html[data-aether-scheme="light"] [data-aether-role="main-view"] { background: rgba(255, 255, 255, 0.2) !important; }
+.main-view-container__scroll-node, .os-viewport { padding-bottom: 114px !important; }
 
 .Root__right-sidebar, #Desktop_PanelContainer_Id, [data-aether-role="right-sidebar"] {
   background: var(--aether-glass-panel) !important;
-  -webkit-backdrop-filter: var(--aether-blur) !important;
-  backdrop-filter: var(--aether-blur) !important;
   border-left: 1px solid var(--aether-hairline) !important;
 }
 .main-nowPlayingView-section {
@@ -289,126 +236,108 @@ html[data-aether-scheme="light"] [data-aether-role="main-view"] { background: rg
 }
 
 /* ==========================================================================
-   APPLE MUSIC / BITCHORD BORDERLESS ALBUMS, ARTWORK & BUTTONS
+   APPLE MUSIC ALBUMS, CARDS & CLEAN SOFT BUTTONS
    ========================================================================== */
 .main-entityHeader-title h1, .main-shelf-title, h1[data-encore-id="text"], h2[data-encore-id="text"] {
   font-weight: 700 !important;
   letter-spacing: -0.03em !important;
 }
 
-/* Borderless cards: art stands out cleanly, subtle glass wash only on hover */
-.main-card-card,
-[data-encore-id="card"] {
+.main-card-card, [data-encore-id="card"] {
   background: transparent !important;
   border: 1px solid transparent !important;
   border-radius: 14px !important;
-  transition: background-color 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background-color 0.18s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-.main-card-card:hover,
-[data-encore-id="card"]:hover {
-  background: rgba(255, 255, 255, 0.055) !important;
-  border-color: rgba(255, 255, 255, 0.07) !important;
+.main-card-card:hover, [data-encore-id="card"]:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
   transform: translateY(-2px);
 }
-html[data-aether-scheme="light"] .main-card-card:hover,
-html[data-aether-scheme="light"] [data-encore-id="card"]:hover {
-  background: rgba(0, 0, 0, 0.04) !important;
-}
 
-/* Artwork styling: Apple Music crisp rounded corners + hairline border + deep shadow */
-.main-cardImage-imageWrapper,
-.main-cardImage-image,
-.main-entityHeader-image,
-.main-nowPlayingWidget-coverArt img,
-[data-testid="cover-art-image"] {
-  border-radius: 12px !important;
-}
+.main-cardImage-imageWrapper, .main-cardImage-image, .main-entityHeader-image,
+.main-nowPlayingWidget-coverArt img, [data-testid="cover-art-image"] { border-radius: 12px !important; }
 .main-cardImage-imageWrapper {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
   overflow: hidden !important;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease !important;
 }
-.main-card-card:hover .main-cardImage-imageWrapper,
-[data-encore-id="card"]:hover .main-cardImage-imageWrapper {
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.56), inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
-}
-.main-entityHeader-image {
-  border-radius: 16px !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58) !important;
-}
+.main-entityHeader-image { border-radius: 16px !important; box-shadow: 0 24px 56px rgba(0, 0, 0, 0.56) !important; }
 .main-trackList-rowImage, .main-yourLibraryX-listItem img { border-radius: 8px !important; }
 .main-cardImage-circular, .main-cardImage-circular img, .main-entityHeader-circle, .main-avatar-image { border-radius: 9999px !important; }
 
-/* Home 4x2 Shortcut Tiles: refined Apple glass tiles (no screaming red dots!) */
+/* Home 4x2 Shortcut Tiles: NO empty circles on rest! */
 .view-homeShortcutsGrid-shortcut {
   background: rgba(255, 255, 255, 0.055) !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.065) !important;
   border-radius: 12px !important;
-  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+  transition: background-color 0.18s ease !important;
 }
 .view-homeShortcutsGrid-shortcut:hover {
-  background: rgba(255, 255, 255, 0.105) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-}
-html[data-aether-scheme="light"] .view-homeShortcutsGrid-shortcut {
-  background: rgba(0, 0, 0, 0.045) !important;
-  border-color: rgba(0, 0, 0, 0.06) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Card & Shortcut Play buttons: Apple frosted glass circles, hidden on shortcuts until hover */
+.view-homeShortcutsGrid-shortcut [class*="playButton"],
 .view-homeShortcutsGrid-shortcut button[data-testid="play-button"] {
   opacity: 0 !important;
-  transform: scale(0.88) !important;
-  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-.view-homeShortcutsGrid-shortcut:hover button[data-testid="play-button"],
-.view-homeShortcutsGrid-shortcut:focus-within button[data-testid="play-button"] {
+.view-homeShortcutsGrid-shortcut:hover [class*="playButton"],
+.view-homeShortcutsGrid-shortcut:hover button[data-testid="play-button"] {
   opacity: 1 !important;
-  transform: scale(1) !important;
+  pointer-events: auto !important;
 }
 
+/* Soft translucent Apple hover play icon on cards & shortcuts */
 .main-card-card button[data-testid="play-button"],
 [data-encore-id="card"] button[data-testid="play-button"],
 .view-homeShortcutsGrid-shortcut button[data-testid="play-button"] {
-  background: rgba(22, 22, 28, 0.72) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
-  backdrop-filter: blur(16px) saturate(160%) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
-.main-card-card button[data-testid="play-button"]:hover,
-[data-encore-id="card"] button[data-testid="play-button"]:hover,
-.view-homeShortcutsGrid-shortcut button[data-testid="play-button"]:hover {
+.main-card-card button[data-testid="play-button"] > span,
+[data-encore-id="card"] button[data-testid="play-button"] > span,
+.view-homeShortcutsGrid-shortcut button[data-testid="play-button"] > span {
+  background: rgba(22, 22, 28, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42) !important;
+}
+.main-card-card button[data-testid="play-button"]:hover > span,
+[data-encore-id="card"] button[data-testid="play-button"]:hover > span,
+.view-homeShortcutsGrid-shortcut button[data-testid="play-button"]:hover > span {
   background: var(--aether-accent) !important;
   border-color: transparent !important;
-  transform: scale(1.07) !important;
 }
 
-/* Playlist/Album Header Primary Play Button */
+/* Playlist/Album Action Bar: clean soft Apple buttons, NO harsh circles */
 .main-actionBar-ActionBar button[data-testid="play-button"],
 .main-playButton-PlayButton button[data-testid="play-button"] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.main-actionBar-ActionBar button[data-testid="play-button"] > span,
+.main-playButton-PlayButton button[data-testid="play-button"] > span {
   background: var(--aether-accent) !important;
   color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 8px 24px rgba(var(--aether-accent-rgb), 0.38) !important;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease !important;
-}
-.main-actionBar-ActionBar button[data-testid="play-button"]:hover {
-  transform: scale(1.05) !important;
-  filter: brightness(1.08);
+  box-shadow: 0 8px 24px rgba(var(--aether-accent-rgb), 0.36) !important;
 }
 
-/* Secondary / Action Pill Buttons ("+ Add", "Name & details", etc.): Sleek Apple Glass Capsules */
 [data-encore-id="buttonPrimary"]:not([data-testid="play-button"]):not([data-testid="control-button-playpause"]),
 [data-encore-id="buttonSecondary"]:not([data-testid="play-button"]),
 .main-actionBar-ActionBar button[data-encore-id="buttonTertiary"] {
-  background: rgba(255, 255, 255, 0.085) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
   color: var(--aether-text) !important;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  border: 0 !important;
+  box-shadow: none !important;
   border-radius: 9999px !important;
-  transition: background-color 0.18s ease, transform 0.18s ease !important;
+  transition: background-color 0.16s ease, transform 0.16s ease !important;
 }
 [data-encore-id="buttonPrimary"]:not([data-testid="play-button"]):hover,
 [data-encore-id="buttonSecondary"]:not([data-testid="play-button"]):hover {
@@ -416,27 +345,23 @@ html[data-aether-scheme="light"] .view-homeShortcutsGrid-shortcut {
   transform: scale(1.02);
 }
 
-/* Filter chips */
+/* Remove harsh circular borders around secondary icon buttons (Download, Invite, Following, etc.) */
+.main-actionBar-ActionBar button:not([data-testid="play-button"]) svg circle,
+.main-actionBar-ActionBar button:not([data-testid="play-button"]) {
+  border-color: transparent !important;
+}
+
 [data-encore-id="chip"] button, .main-chip-chip, .ChipInnerComponent-sm-selected, [role="checkbox"][aria-checked] {
   border-radius: 9999px !important;
-  border: 1px solid var(--aether-hairline) !important;
+  border: 0 !important;
 }
 [data-encore-id="chip"] [aria-checked="true"], .ChipInnerComponent-sm-selected {
   background: rgba(255, 255, 255, 0.92) !important;
   color: #0b0b0e !important;
-  border-color: transparent !important;
-}
-html[data-aether-scheme="light"] [data-encore-id="chip"] [aria-checked="true"],
-html[data-aether-scheme="light"] .ChipInnerComponent-sm-selected {
-  background: #141418 !important;
-  color: #ffffff !important;
 }
 
-/* Tracklist Rows */
 .main-trackList-trackListHeaderStuck {
   background: var(--aether-glass-elevated) !important;
-  -webkit-backdrop-filter: var(--aether-blur) !important;
-  backdrop-filter: var(--aether-blur) !important;
   border-bottom: 1px solid var(--aether-hairline) !important;
 }
 .main-trackList-trackListRow { border-radius: 10px !important; transition: background-color 0.12s ease !important; }
@@ -450,7 +375,7 @@ button[aria-label="Remove from Your Library"], button[aria-checked="true"][data-
 }
 
 /* ==========================================================================
-   FLOATING LIQUID GLASS PLAYER CAPSULE (CLEAN & PREMIUM)
+   FLOATING LIQUID GLASS PLAYER CAPSULE (SOFT BORDERLESS APPLE BUTTONS)
    ========================================================================== */
 .Root__now-playing-bar, [data-aether-role="player-outer"] {
   position: fixed !important;
@@ -474,8 +399,8 @@ button[aria-label="Remove from Your Library"], button[aria-checked="true"][data-
 .main-nowPlayingBar-container, [data-aether-role="player-pill"] {
   position: relative !important;
   pointer-events: auto !important;
-  width: min(1040px, calc(100vw - 32px)) !important;
-  max-width: 1040px !important;
+  width: min(1020px, calc(100vw - 32px)) !important;
+  max-width: 1020px !important;
   min-width: 0 !important;
   height: 76px !important;
   margin: 0 auto !important;
@@ -496,9 +421,9 @@ button[aria-label="Remove from Your Library"], button[aria-checked="true"][data-
   border-radius: inherit;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(280px circle at var(--aether-mx) var(--aether-my), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 45%, transparent 72%);
+  background: radial-gradient(260px circle at var(--aether-mx) var(--aether-my), rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 48%, transparent 72%);
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.25s ease;
 }
 .main-nowPlayingBar-container:hover::after, [data-aether-role="player-pill"]:hover::after { opacity: 1; }
 html[data-aether-glass="frosted"] .main-nowPlayingBar-container::after,
@@ -506,16 +431,13 @@ html[data-aether-glass="frosted"] [data-aether-role="player-pill"]::after { disp
 
 #aether-pill-aura {
   position: absolute;
-  inset: -40% 10%;
+  inset: -35% 12%;
   z-index: 0;
   pointer-events: none;
   border-radius: 9999px;
-  background: radial-gradient(ellipse at 35% 50%, var(--aether-c1), transparent 62%), radial-gradient(ellipse at 65% 50%, var(--aether-c2), transparent 62%);
-  filter: blur(26px) saturate(160%);
-  opacity: 0.65;
-  transition: opacity 0.4s ease;
+  background: radial-gradient(ellipse at 35% 50%, var(--aether-c1), transparent 65%), radial-gradient(ellipse at 65% 50%, var(--aether-c2), transparent 65%);
+  opacity: 0.85;
 }
-html[data-aether-glass="frosted"] #aether-pill-aura { opacity: 0.25; }
 
 .main-nowPlayingBar-nowPlayingBar {
   position: relative;
@@ -533,51 +455,59 @@ html[data-aether-glass="frosted"] #aether-pill-aura { opacity: 0.25; }
 
 .main-nowPlayingWidget-coverArt .cover-art, .main-nowPlayingWidget-coverArt img {
   border-radius: 10px !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36) !important;
 }
 
-/* Clean Unified Player Buttons (fixes double-ring Play/Pause & messy spacing) */
+/* Soft Borderless Apple Music Transport Controls (NO circles/rings around icons!) */
 .player-controls__buttons { gap: 10px !important; margin-bottom: 5px !important; align-items: center !important; }
 .player-controls button,
 .main-nowPlayingBar-right button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
   border-radius: 9999px !important;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.16s ease, background-color 0.16s ease !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease, background-color 0.15s ease !important;
 }
 .player-controls button:hover,
 .main-nowPlayingBar-right button:hover {
-  transform: scale(1.08);
+  background: rgba(255, 255, 255, 0.09) !important;
   color: #ffffff !important;
+  transform: scale(1.06);
 }
 .player-controls button:active,
 .main-nowPlayingBar-right button:active { transform: scale(0.92); }
 
-/* Fix double-ring Play/Pause button inside pill */
-button[data-testid="control-button-playpause"] {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  min-height: 34px !important;
-  background: #ffffff !important;
-  color: #0b0b0e !important;
-  border: 0 !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
-  padding: 0 !important;
-}
+/* Strip Spotify's white ball / ring off Play/Pause so it's a pure soft glyph like BitChord/Apple */
+button[data-testid="control-button-playpause"],
 button[data-testid="control-button-playpause"] > span,
+button[data-testid="control-button-playpause"] [class*="ButtonInner"],
 button[data-testid="control-button-playpause"] .main-playPauseButton-button {
   background: transparent !important;
+  background-color: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  color: inherit !important;
-}
-html[data-aether-scheme="light"] button[data-testid="control-button-playpause"] {
-  background: #141418 !important;
   color: #ffffff !important;
 }
+button[data-testid="control-button-playpause"] {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+}
 button[data-testid="control-button-playpause"]:hover {
-  transform: scale(1.08) !important;
-  background: #ffffff !important;
-  color: #0b0b0e !important;
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+button[data-testid="control-button-playpause"] svg {
+  width: 20px !important;
+  height: 20px !important;
+  fill: currentColor !important;
+}
+html[data-aether-scheme="light"] .player-controls button,
+html[data-aether-scheme="light"] .main-nowPlayingBar-right button,
+html[data-aether-scheme="light"] button[data-testid="control-button-playpause"] {
+  color: #141418 !important;
 }
 
 button[data-testid="control-button-shuffle"][aria-checked="true"],
@@ -588,7 +518,6 @@ button[data-testid="lyrics-button"].is-aether-active {
   color: var(--aether-accent) !important;
 }
 
-/* Declutter right-side player buttons in Minimal mode */
 html[data-aether-player="minimal"] .main-nowPlayingBar-right [data-testid="control-button-npv"],
 html[data-aether-player="minimal"] .main-nowPlayingBar-right [data-testid="pip-toggle-button"],
 html[data-aether-player="minimal"] .main-nowPlayingBar-right [data-testid="fullscreen-mode-button"],
@@ -599,7 +528,7 @@ html[data-aether-player="minimal"] .main-nowPlayingBar-right button[aria-label*=
 }
 
 /* ==========================================================================
-   CUSTOMIZABLE LIQUID PROGRESS & VOLUME BARS
+   CUSTOMIZABLE LIQUID PROGRESS & VOLUME BARS (ZERO IDLE GPU LOAD)
    ========================================================================== */
 .playback-bar, .playback-bar__progress-time-elapsed, .main-playbackBarRemainingTime-container { font-variant-numeric: tabular-nums !important; }
 .playback-bar { gap: 8px !important; }
@@ -608,10 +537,8 @@ html[data-aether-player="minimal"] .main-nowPlayingBar-right button[aria-label*=
   height: 5px !important;
   border-radius: 9999px !important;
   background-color: rgba(255, 255, 255, 0.16) !important;
-  transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: height 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-html[data-aether-scheme="light"] .x-progressBar-progressBarBg,
-html[data-aether-scheme="light"] .progress-bar__bg { background-color: rgba(0, 0, 0, 0.12) !important; }
 .playback-bar:hover .x-progressBar-progressBarBg, .playback-bar:hover .progress-bar__bg,
 .progress-bar--isDragging .x-progressBar-progressBarBg { height: 7px !important; }
 
@@ -619,60 +546,28 @@ html[data-aether-scheme="light"] .progress-bar__bg { background-color: rgba(0, 0
   height: 100% !important;
   border-radius: 9999px !important;
   background: linear-gradient(90deg, var(--aether-bar-c1), var(--aether-bar-c2), var(--aether-bar-c3)) !important;
-  background-size: 200% 100% !important;
-  box-shadow: 0 0 12px var(--aether-bar-glow) !important;
-  transition: transform 0.22s linear !important;
-}
-
-html[data-aether-playing="true"][data-aether-bar-style="shimmer"] .playback-bar .x-progressBar-fillColor,
-html[data-aether-playing="true"][data-aether-bar-style="shimmer"] .playback-bar .progress-bar__fill {
-  animation: aether-bar-shimmer 3s linear infinite;
+  box-shadow: 0 0 10px var(--aether-bar-glow) !important;
+  transition: transform 0.2s linear !important;
 }
 html[data-aether-bar-style="clean"] .x-progressBar-fillColor,
 html[data-aether-bar-style="clean"] .progress-bar__fill {
   background: var(--aether-bar-c2) !important;
   box-shadow: none !important;
-  animation: none !important;
-}
-@keyframes aether-bar-shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: -100% 0; }
 }
 
 .progress-bar__slider, .x-progressBar-sliderArea .progress-bar__slider {
-  width: 13px !important;
-  height: 13px !important;
+  width: 12px !important;
+  height: 12px !important;
   border-radius: 9999px !important;
   background: #ffffff !important;
   border: 2px solid var(--aether-bar-c2) !important;
   box-shadow: 0 0 10px var(--aether-bar-glow), 0 2px 6px rgba(0, 0, 0, 0.4) !important;
 }
 
-#aether-pill-liquid-line {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 9999px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 3;
-  background: rgba(255, 255, 255, 0.08);
-}
-#aether-pill-liquid-line-fill {
-  width: 100%;
-  height: 100%;
-  transform-origin: left center;
-  transform: scaleX(var(--aether-progress-ratio, 0));
-  background: linear-gradient(90deg, transparent, var(--aether-bar-c2), var(--aether-bar-c3));
-  box-shadow: 0 0 10px var(--aether-bar-glow);
-}
-
 .volume-bar__slider-container .x-progressBar-progressBarBg,
 .volume-bar__slider-container .progress-bar__bg { height: 4px !important; }
 .volume-bar__slider-container .x-progressBar-fillColor,
-.volume-bar__slider-container .progress-bar__fill { background: var(--aether-text) !important; box-shadow: none !important; animation: none !important; }
+.volume-bar__slider-container .progress-bar__fill { background: var(--aether-text) !important; box-shadow: none !important; }
 
 @media (max-width: 780px) {
   .main-nowPlayingBar-container, [data-aether-role="player-pill"] { height: 70px !important; padding: 0 12px !important; border-radius: 22px !important; }
@@ -685,8 +580,8 @@ html[data-aether-bar-style="clean"] .progress-bar__fill {
 /* Menus & Scrollbars */
 .main-contextMenu-menu, [data-testid="context-menu"], .GenericModal__overlay .GenericModal {
   background: var(--aether-glass-popover) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(180%) !important;
-  backdrop-filter: blur(36px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
   border: 1px solid var(--aether-hairline-strong) !important;
   border-radius: 16px !important;
   box-shadow: var(--aether-shadow) !important;
@@ -699,119 +594,120 @@ html[data-aether-bar-style="clean"] .progress-bar__fill {
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28) !important; }
 
 /* ==========================================================================
-   APPLE MUSIC LYRICS STAGE (OPTIMIZED 120HZ SPRING & CLEAN TYPOGRAPHY)
+   ZERO-LAG APPLE MUSIC LYRICS STAGE (DISPLAY: NONE WHEN CLOSED)
    ========================================================================== */
 #aether-lyrics-overlay {
   position: fixed;
   inset: 0;
   z-index: 999;
-  display: grid;
+  display: none;
   grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
   gap: clamp(32px, 5vw, 84px);
   padding: clamp(28px, 4.5vw, 56px) clamp(32px, 6.5vw, 96px);
   color: #ffffff;
   overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(0, 14px, 0) scale(0.99);
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: #09090d;
 }
-#aether-lyrics-overlay.is-open { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
-
-.aether-ly-bg { position: absolute; inset: 0; z-index: 0; background: #09090d; overflow: hidden; }
-.aether-ly-bg-img {
-  position: absolute; inset: -20%; width: 140%; height: 140%; object-fit: cover;
-  filter: blur(96px) saturate(195%) brightness(0.54);
-  animation: aether-ly-bg-drift 32s ease-in-out infinite alternate;
+#aether-lyrics-overlay.is-open {
+  display: grid;
+  animation: aether-overlay-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.aether-ly-bg-mesh {
-  position: absolute; inset: -15%;
-  background: radial-gradient(circle at 22% 28%, var(--aether-c1), transparent 55%), radial-gradient(circle at 78% 70%, var(--aether-c2), transparent 58%), radial-gradient(circle at 50% 45%, var(--aether-c3), transparent 62%);
-  filter: blur(72px); mix-blend-mode: screen; opacity: 0.72;
-  animation: aether-orb-float 26s ease-in-out infinite alternate;
-}
-.aether-ly-bg-vignette { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(8, 8, 12, 0.22), rgba(6, 6, 10, 0.74)); }
-@keyframes aether-ly-bg-drift {
-  0% { transform: scale(1.12) rotate(0deg); }
-  100% { transform: scale(1.22) rotate(5deg); }
+@keyframes aether-overlay-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-.aether-ly-top-actions { position: absolute; top: 22px; right: 26px; z-index: 5; display: flex; align-items: center; gap: 10px; }
+/* Pre-blurred tiny canvas cover + clean static color mesh (zero GPU blur overload) */
+.aether-ly-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #0b0b10;
+  background-image:
+    radial-gradient(circle at 22% 28%, var(--aether-c1), transparent 58%),
+    radial-gradient(circle at 78% 72%, var(--aether-c2), transparent 60%),
+    radial-gradient(circle at 50% 48%, var(--aether-c3), transparent 64%);
+  overflow: hidden;
+}
+.aether-ly-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.48;
+  transition: opacity 0.45s ease;
+}
+.aether-ly-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(8, 8, 12, 0.24), rgba(6, 6, 10, 0.72));
+}
+
+.aether-ly-top-actions { position: absolute; top: 22px; right: 26px; z-index: 5; display: flex; align-items: center; gap: 6px; }
 .aether-glass-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   height: 36px; padding: 0 14px; border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.09);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-  color: rgba(255, 255, 255, 0.92);
+  border: 0; background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.86);
   font-size: 13px; font-weight: 600; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.32);
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, color 0.15s ease;
 }
-.aether-glass-btn--icon { width: 36px; padding: 0; }
-.aether-glass-btn:hover { background: rgba(255, 255, 255, 0.18); transform: scale(1.05); }
-.aether-glass-btn:active { transform: scale(0.94); }
+.aether-glass-btn--icon { width: 36px; padding: 0; background: transparent; }
+.aether-glass-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; transform: scale(1.06); }
+.aether-glass-btn:active { transform: scale(0.92); }
 
 .aether-ly-left { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; max-width: 380px; width: 100%; margin: auto 0; }
-.aether-ly-cover-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; margin-bottom: 24px; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-#aether-lyrics-overlay[data-playing="false"] .aether-ly-cover-wrap { transform: scale(0.93); }
-.aether-ly-cover-glow { position: absolute; inset: 10% 6% -8%; border-radius: 24px; background-size: cover; background-position: center; filter: blur(36px) saturate(180%); opacity: 0.68; z-index: 0; }
-.aether-ly-cover { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.56); }
+.aether-ly-cover-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; margin-bottom: 24px; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+#aether-lyrics-overlay[data-playing="false"] .aether-ly-cover-wrap { transform: scale(0.94); }
+.aether-ly-cover { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.54); }
 
 .aether-ly-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .aether-ly-titles { min-width: 0; flex: 1; }
 .aether-ly-title { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aether-ly-artist { font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.68); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* Soft borderless Heart button */
 .aether-ly-heart {
-  width: 36px; height: 36px; border-radius: 9999px; border: 0; background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.65); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, color 0.16s ease;
+  width: 34px; height: 34px; border-radius: 9999px; border: 0; background: transparent;
+  color: rgba(255, 255, 255, 0.55); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, color 0.15s ease;
 }
-.aether-ly-heart:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; transform: scale(1.06); }
-.aether-ly-heart.is-loved { color: var(--aether-accent); background: rgba(var(--aether-accent-rgb), 0.18); }
+.aether-ly-heart:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; transform: scale(1.08); }
+.aether-ly-heart.is-loved { color: var(--aether-accent); }
 
-/* Liquid Scrubber inside Lyrics Stage */
-.aether-ly-progress-wrap { width: 100%; margin-bottom: 18px; }
+/* Scrubber inside Lyrics */
+.aether-ly-progress-wrap { width: 100%; margin-bottom: 16px; }
 .aether-ly-scrub { position: relative; width: 100%; height: 22px; display: flex; align-items: center; cursor: pointer; }
-.aether-ly-scrub-track { position: relative; width: 100%; height: 6px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); transition: height 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+.aether-ly-scrub-track { position: relative; width: 100%; height: 6px; border-radius: 9999px; background: rgba(255, 255, 255, 0.18); transition: height 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
 .aether-ly-scrub:hover .aether-ly-scrub-track, .aether-ly-scrub.is-dragging .aether-ly-scrub-track { height: 9px; }
 .aether-ly-scrub-fill {
   position: absolute; inset: 0; border-radius: 9999px; transform-origin: left center; transform: scaleX(var(--aether-ly-p, 0));
   background: linear-gradient(90deg, var(--aether-bar-c1), var(--aether-bar-c2), var(--aether-bar-c3));
-  background-size: 200% 100%;
-  box-shadow: 0 0 14px var(--aether-bar-glow);
+  box-shadow: 0 0 12px var(--aether-bar-glow);
 }
-html[data-aether-bar-style="clean"] .aether-ly-scrub-fill {
-  background: var(--aether-bar-c2);
-  box-shadow: none;
-}
+html[data-aether-bar-style="clean"] .aether-ly-scrub-fill { background: var(--aether-bar-c2); box-shadow: none; }
 .aether-ly-scrub-thumb {
-  position: absolute; top: 50%; left: calc(var(--aether-ly-p, 0) * 100%); width: 14px; height: 14px; border-radius: 9999px;
-  background: #ffffff; box-shadow: 0 0 12px var(--aether-bar-glow), 0 2px 6px rgba(0, 0, 0, 0.45);
-  transform: translate(-50%, -50%) scale(0); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
+  position: absolute; top: 50%; left: calc(var(--aether-ly-p, 0) * 100%); width: 13px; height: 13px; border-radius: 9999px;
+  background: #ffffff; box-shadow: 0 0 10px var(--aether-bar-glow), 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%) scale(0); transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
 }
 .aether-ly-scrub:hover .aether-ly-scrub-thumb, .aether-ly-scrub.is-dragging .aether-ly-scrub-thumb { transform: translate(-50%, -50%) scale(1); }
 .aether-ly-times { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.56); margin-top: 2px; }
 
-/* Premium Apple-style Transport Controls inside Lyrics */
+/* Soft Borderless Apple Transport Controls inside Lyrics */
 .aether-ly-controls { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .aether-ly-ctrl-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 9999px;
   border: 0; background: transparent; color: rgba(255, 255, 255, 0.78); cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, color 0.15s ease;
 }
-.aether-ly-ctrl-btn:hover { background: rgba(255, 255, 255, 0.11); color: #ffffff; transform: scale(1.08); }
+.aether-ly-ctrl-btn:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; transform: scale(1.08); }
 .aether-ly-ctrl-btn:active { transform: scale(0.92); }
 .aether-ly-ctrl-btn.is-active { color: var(--aether-accent); }
-.aether-ly-ctrl-btn--play {
-  width: 54px; height: 54px; background: rgba(255, 255, 255, 0.94); color: #0b0b0e;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
-}
-.aether-ly-ctrl-btn--play:hover { background: #ffffff; color: #0b0b0e; transform: scale(1.07); }
+.aether-ly-ctrl-btn--play { width: 50px; height: 50px; color: #ffffff; }
 
-/* Right Column: Snappy Apple Music Lyrics Scroll */
+/* Right Column: Ultra-Smooth Apple Music Lyrics (Zero blur lag!) */
 .aether-ly-right { position: relative; z-index: 2; height: 100%; min-height: 0; display: flex; flex-direction: column; }
 .aether-ly-scroll {
   position: relative; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 26vh 16px 46vh 8px; scrollbar-width: none;
@@ -829,33 +725,29 @@ html[data-aether-bar-style="clean"] .aether-ly-scrub-fill {
   font-weight: 700;
   line-height: 1.18;
   letter-spacing: -0.03em;
-  color: rgba(255, 255, 255, 0.96);
+  color: #ffffff;
   transform-origin: left center;
   cursor: pointer;
   user-select: none;
 
-  /* Crisp Apple Music hierarchy (subtle blur, never muddy) */
+  /* Pure GPU opacity + transform (0ms paint cost, 120fps smooth!) */
   opacity: 0.24;
-  filter: blur(1.3px);
   transform: translate3d(0, 0, 0) scale(0.96);
   transition:
-    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger, 0ms),
-    opacity 0.28s ease var(--stagger, 0ms),
-    filter 0.28s ease var(--stagger, 0ms),
-    background-color 0.16s ease;
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.24s ease,
+    background-color 0.15s ease;
 }
-.aether-ly-line.is-passed { opacity: 0.2; filter: blur(1.2px); }
-.aether-ly-line[data-dist="2"] { opacity: 0.34; filter: blur(0.8px); transform: translate3d(0, 0, 0) scale(0.972); }
-.aether-ly-line[data-dist="1"] { opacity: 0.54; filter: blur(0.35px); transform: translate3d(0, 0, 0) scale(0.988); }
+.aether-ly-line.is-passed { opacity: 0.22; }
+.aether-ly-line[data-dist="2"] { opacity: 0.34; transform: translate3d(0, 0, 0) scale(0.974); }
+.aether-ly-line[data-dist="1"] { opacity: 0.56; transform: translate3d(0, 0, 0) scale(0.988); }
 .aether-ly-line.is-active {
   opacity: 1;
-  filter: blur(0px);
   transform: translate3d(0, 0, 0) scale(1.03);
-  color: #ffffff;
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.32);
+  text-shadow: 0 2px 22px rgba(255, 255, 255, 0.18);
 }
-.aether-ly-line.is-unsynced { opacity: 0.9; filter: blur(0px); transform: none; font-size: clamp(1.4rem, 2.2vw, 2rem); cursor: default; }
-.aether-ly-line:hover { opacity: 0.92 !important; filter: blur(0px) !important; background-color: rgba(255, 255, 255, 0.06); }
+.aether-ly-line.is-unsynced { opacity: 0.9; transform: none; font-size: clamp(1.4rem, 2.2vw, 2rem); cursor: default; }
+.aether-ly-line:hover { opacity: 0.92 !important; background-color: rgba(255, 255, 255, 0.06); }
 .aether-ly-line.is-active:hover { opacity: 1 !important; background-color: transparent; }
 
 .aether-ly-syllable {
@@ -864,31 +756,16 @@ html[data-aether-bar-style="clean"] .aether-ly-scrub-fill {
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 
-.aether-ly-interlude { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 24px; opacity: 0.25; transform: scale(0.85); transform-origin: left center; transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+.aether-ly-interlude { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 24px; opacity: 0.25; transform: scale(0.85); transform-origin: left center; transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
 .aether-ly-interlude.is-active { opacity: 1; transform: scale(1.05); }
-.aether-ly-dot { width: 12px; height: 12px; border-radius: 9999px; background: rgba(255, 255, 255, 0.38); transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease; }
-.aether-ly-interlude.is-active .aether-ly-dot { animation: aether-dot-breathe 1.5s ease-in-out infinite; }
-.aether-ly-interlude.is-active .aether-ly-dot:nth-child(2) { animation-delay: 0.2s; }
-.aether-ly-interlude.is-active .aether-ly-dot:nth-child(3) { animation-delay: 0.4s; }
-.aether-ly-interlude.is-active .aether-ly-dot.is-lit { background: #ffffff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.6); }
-@keyframes aether-dot-breathe {
-  0%, 100% { transform: translateY(0) scale(0.92); }
-  50% { transform: translateY(-4px) scale(1.12); }
-}
+.aether-ly-dot { width: 11px; height: 11px; border-radius: 9999px; background: rgba(255, 255, 255, 0.38); transition: background-color 0.2s ease, transform 0.2s ease; }
+.aether-ly-interlude.is-active .aether-ly-dot.is-lit { background: #ffffff; transform: scale(1.15); }
 
-.aether-ly-resync { position: absolute; bottom: 28px; left: 50%; transform: translate(-50%, 16px); z-index: 6; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.aether-ly-resync { position: absolute; bottom: 28px; left: 50%; transform: translate(-50%, 16px); z-index: 6; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 .aether-ly-resync.is-visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 
-.aether-ly-empty-card {
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 28px 0;
-  color: rgba(255, 255, 255, 0.65);
-}
-.aether-ly-empty-title { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; color: rgba(255, 255, 255, 0.85); }
+.aether-ly-empty-card { margin: auto 0; display: flex; flex-direction: column; gap: 8px; padding: 28px 0; }
+.aether-ly-empty-title { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; color: rgba(255, 255, 255, 0.86); }
 .aether-ly-empty-sub { font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.5); }
 
 @media (max-width: 900px) {
@@ -901,22 +778,19 @@ html[data-aether-bar-style="clean"] .aether-ly-scrub-fill {
 }
 
 /* ==========================================================================
-   SETTINGS MODAL WITH PROGRESS BAR COLOR PICKER
+   SETTINGS MODAL
    ========================================================================== */
 #aether-settings-modal {
-  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
-#aether-settings-modal.is-open { opacity: 1; pointer-events: auto; }
+#aether-settings-modal.is-open { display: flex; }
 .aether-settings-card {
   width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto;
   padding: 24px; border-radius: 24px; color: var(--aether-text);
-  background: var(--aether-glass-popover); -webkit-backdrop-filter: blur(40px) saturate(185%); backdrop-filter: blur(40px) saturate(185%);
+  background: var(--aether-glass-popover);
   border: 1px solid var(--aether-hairline-strong); box-shadow: inset 0 1px 0 var(--aether-specular), var(--aether-shadow);
-  transform: scale(0.96); transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
-#aether-settings-modal.is-open .aether-settings-card { transform: scale(1); }
 .aether-settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .aether-settings-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
 .aether-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--aether-hairline); }
@@ -924,17 +798,11 @@ html[data-aether-bar-style="clean"] .aether-ly-scrub-fill {
 .aether-setting-label { font-size: 14px; font-weight: 600; }
 .aether-setting-desc { font-size: 12px; color: var(--aether-subtext); margin-top: 2px; }
 .aether-seg { display: inline-flex; flex-wrap: wrap; padding: 3px; border-radius: 9999px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--aether-hairline); }
-.aether-seg button { border: 0; background: transparent; color: var(--aether-subtext); font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 9999px; cursor: pointer; transition: background 0.16s ease, color 0.16s ease; }
+.aether-seg button { border: 0; background: transparent; color: var(--aether-subtext); font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 9999px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
 .aether-seg button.is-active { background: var(--aether-accent); color: #ffffff; }
 
 .aether-swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.aether-swatch {
-  width: 26px; height: 26px; border-radius: 9999px; border: 2px solid transparent; cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease;
-}
+.aether-swatch { width: 26px; height: 26px; border-radius: 9999px; border: 2px solid transparent; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
 .aether-swatch:hover { transform: scale(1.12); }
-.aether-swatch.is-active { border-color: #ffffff; transform: scale(1.1); box-shadow: 0 0 10px rgba(255, 255, 255, 0.45); }
-.aether-color-picker {
-  width: 30px; height: 26px; padding: 0; border: 1px solid var(--aether-hairline-strong);
-  border-radius: 8px; background: transparent; cursor: pointer; overflow: hidden;
-}
+.aether-swatch.is-active { border-color: #ffffff; transform: scale(1.1); }
+.aether-color-picker { width: 30px; height: 26px; padding: 0; border: 1px solid var(--aether-hairline-strong); border-radius: 8px; background: transparent; cursor: pointer; overflow: hidden; }
