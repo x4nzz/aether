@@ -11,9 +11,9 @@
   }
 
   const BITCHORD_ACCENT = "#FA243C";
-  const STORAGE_KEY = "aether:settings:v4";
+  const STORAGE_KEY = "aether:settings:v5";
   const DEFAULT_SETTINGS = {
-    accentMode: "dynamic",      // Default matches current album artwork!
+    accentMode: "dynamic",      // Default matches current album artwork
     barColorMode: "album",      // "album" | "accent" | "white" | "custom"
     barCustomColor: "#FA243C",
     barStyle: "shimmer",        // "shimmer" | "clean"
@@ -65,11 +65,23 @@
       g = g + (255 - g) * 0.45;
       b = b + (255 - b) * 0.45;
     } else if (!isDark && lum > 0.55) {
-      r *= 0.6;
-      g *= 0.6;
-      b *= 0.6;
+      r *= 0.6; g *= 0.6; b *= 0.6;
     }
     return rgbToHex(r, g, b);
+  }
+
+  /* Mutes raw artwork color into a velvet matte background like BitChord Lyrics */
+  function toVelvetMatte(hex, factor1 = 0.48, factor2 = 0.26) {
+    const rgb = hexToRgb(hex) || [58, 52, 34];
+    const maxC = Math.max(rgb[0], rgb[1], rgb[2], 1);
+    const scale = maxC > 165 ? 165 / maxC : 1;
+    const r = rgb[0] * scale;
+    const g = rgb[1] * scale;
+    const b = rgb[2] * scale;
+    return [
+      rgbToHex(r * factor1 + 12, g * factor1 + 12, b * factor1 + 14),
+      rgbToHex(r * factor2 + 10, g * factor2 + 10, b * factor2 + 12)
+    ];
   }
 
   function mixWithWhite(rgb, amount) {
@@ -109,6 +121,23 @@
     document.documentElement.setAttribute("data-aether-scheme", isLight ? "light" : "dark");
     return !isLight;
   }
+
+  const ICONS = {
+    close: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    gear: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    play: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 5.65c0-1.08 1.18-1.74 2.1-1.18l9.85 5.95c.9.54.9 1.84 0 2.38l-9.85 5.95c-.92.56-2.1-.1-2.1-1.18V5.65z"/></svg>',
+    pause: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6.2" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.6" y="4.5" width="4.2" height="15" rx="1.6"/></svg>',
+    playSm: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 5.65c0-1.08 1.18-1.74 2.1-1.18l9.85 5.95c.9.54.9 1.84 0 2.38l-9.85 5.95c-.92.56-2.1-.1-2.1-1.18V5.65z"/></svg>',
+    pauseSm: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6.2" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.6" y="4.5" width="4.2" height="15" rx="1.6"/></svg>',
+    prev: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.6 12.75a.88.88 0 0 1 0-1.5l7.25-4.46c.6-.37 1.35.06 1.35.75v8.92c0 .69-.75 1.12-1.35.75l-7.25-4.46zm-8.4 0a.88.88 0 0 1 0-1.5l7.25-4.46c.6-.37 1.35.06 1.35.75v8.92c0 .69-.75 1.12-1.35.75L3.2 12.75z"/></svg>',
+    next: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12.4 11.25a.88.88 0 0 1 0 1.5l-7.25 4.46c-.6.37-1.35-.06-1.35-.75V7.54c0-.69.75-1.12 1.35-.75l7.25 4.46zm8.4 0a.88.88 0 0 1 0 1.5l-7.25 4.46c-.6.37-1.35-.06-1.35-.75V7.54c0-.69.75-1.12 1.35-.75l7.25 4.46z"/></svg>',
+    prevSm: '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M11.6 12.75a.88.88 0 0 1 0-1.5l7.25-4.46c.6-.37 1.35.06 1.35.75v8.92c0 .69-.75 1.12-1.35.75l-7.25-4.46zm-8.4 0a.88.88 0 0 1 0-1.5l7.25-4.46c.6-.37 1.35.06 1.35.75v8.92c0 .69-.75 1.12-1.35.75L3.2 12.75z"/></svg>',
+    nextSm: '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12.4 11.25a.88.88 0 0 1 0 1.5l-7.25 4.46c-.6.37-1.35-.06-1.35-.75V7.54c0-.69.75-1.12 1.35-.75l7.25 4.46zm8.4 0a.88.88 0 0 1 0 1.5l-7.25 4.46c-.6.37-1.35-.06-1.35-.75V7.54c0-.69.75-1.12 1.35-.75l7.25 4.46z"/></svg>',
+    shuffle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>',
+    repeat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+    quotes: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9A2.5 2.5 0 0 1 17.5 17H11l-4.5 3.4A.8.8 0 0 1 5.2 19.7V17H6.5A2.5 2.5 0 0 1 4 14.5v-9zm5.2 2.4c-1.2 0-2.1.9-2.1 2.1s.9 2.1 2.1 2.1c.2 0 .4 0 .6-.1-.2 1-.9 1.8-1.9 2.2a.7.7 0 1 0 .5 1.3c1.9-.7 3-2.5 3-4.6 0-1.8-.9-3-2.2-3zm6.2 0c-1.2 0-2.1.9-2.1 2.1s.9 2.1 2.1 2.1c.2 0 .4 0 .6-.1-.2 1-.9 1.8-1.9 2.2a.7.7 0 1 0 .5 1.3c1.9-.7 3-2.5 3-4.6 0-1.8-.9-3-2.2-3z"/></svg>',
+    heart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+  };
 
   let backdropEl = null;
   let currentTrackUri = "";
@@ -174,15 +203,43 @@
       const r1 = hexToRgb(c1) || [250, 36, 60];
       const r2 = hexToRgb(c2) || [255, 138, 92];
       const r3 = hexToRgb(c3) || [94, 92, 230];
+      const [lyBg1, lyBg2] = toVelvetMatte(colors?.DESATURATED || colors?.PROMINENT || c3);
+
       const root = document.documentElement.style;
-      root.setProperty("--aether-c1", `rgba(${r1[0]}, ${r1[1]}, ${r1[2]}, 0.28)`);
-      root.setProperty("--aether-c2", `rgba(${r2[0]}, ${r2[1]}, ${r2[2]}, 0.2)`);
-      root.setProperty("--aether-c3", `rgba(${r3[0]}, ${r3[1]}, ${r3[2]}, 0.18)`);
+      root.setProperty("--aether-c1", `rgba(${r1[0]}, ${r1[1]}, ${r1[2]}, 0.25)`);
+      root.setProperty("--aether-c2", `rgba(${r2[0]}, ${r2[1]}, ${r2[2]}, 0.18)`);
+      root.setProperty("--aether-c3", `rgba(${r3[0]}, ${r3[1]}, ${r3[2]}, 0.16)`);
+      root.setProperty("--aether-ly-bg1", lyBg1);
+      root.setProperty("--aether-ly-bg2", lyBg2);
+
       applyAccentColor(settings.accentMode === "dynamic" ? ensureReadableAccent(c1, isDark) : BITCHORD_ACCENT);
     } catch {
       applyAccentColor(BITCHORD_ACCENT);
     }
     applyProgressBarPalette(isDark);
+  }
+
+  /* React-safe icon replacement for Floating Pill buttons */
+  function attachAppleIconOverlay(btn, svgMarkup) {
+    if (!btn || btn.dataset.aetherIco === "1") return;
+    btn.dataset.aetherIco = "1";
+    btn.classList.add("aether-has-icon");
+    const span = document.createElement("span");
+    span.className = "aether-btn-icon";
+    span.setAttribute("aria-hidden", "true");
+    span.innerHTML = svgMarkup;
+    btn.appendChild(span);
+  }
+
+  function attachPlayPauseOverlay(btn) {
+    if (!btn || btn.dataset.aetherIco === "1") return;
+    btn.dataset.aetherIco = "1";
+    btn.classList.add("aether-has-icon");
+    const span = document.createElement("span");
+    span.className = "aether-btn-icon aether-pp-wrap";
+    span.setAttribute("aria-hidden", "true");
+    span.innerHTML = `<span class="aether-pp-play">${ICONS.playSm}</span><span class="aether-pp-pause">${ICONS.pauseSm}</span>`;
+    btn.appendChild(span);
   }
 
   function tagLayoutContainers() {
@@ -199,6 +256,7 @@
     if (nativeLyricsBtn) {
       nativeLyricsBtn.classList.toggle("is-aether-active", lyState.open);
       nativeLyricsBtn.setAttribute("aria-pressed", lyState.open ? "true" : "false");
+      attachAppleIconOverlay(nativeLyricsBtn, ICONS.quotes);
     }
 
     const playerOuter = document.querySelector(".Root__now-playing-bar") || document.querySelector('footer[data-testid="now-playing-bar"]');
@@ -215,6 +273,14 @@
           aura.id = "aether-pill-aura";
           pill.prepend(aura);
         }
+
+        // Apply Apple SF icons inside the floating pill safely
+        attachAppleIconOverlay(pill.querySelector('button[data-testid="control-button-shuffle"]'), ICONS.shuffle);
+        attachAppleIconOverlay(pill.querySelector('button[data-testid="control-button-skip-back"]'), ICONS.prevSm);
+        attachPlayPauseOverlay(pill.querySelector('button[data-testid="control-button-playpause"]'));
+        attachAppleIconOverlay(pill.querySelector('button[data-testid="control-button-skip-forward"]'), ICONS.nextSm);
+        attachAppleIconOverlay(pill.querySelector('button[data-testid="control-button-repeat"]'), ICONS.repeat);
+
         if (!pill.dataset.aetherGlintBound) {
           pill.dataset.aetherGlintBound = "1";
           pill.addEventListener("pointermove", (e) => {
@@ -401,20 +467,8 @@
   }
 
   /* --------------------------------------------------------------------------
-     APPLE MUSIC SF-SYMBOL ICONS & LYRICS STAGE
+     BITCHORD FULLSCREEN LYRICS STAGE
      -------------------------------------------------------------------------- */
-  const ICONS = {
-    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    gear: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-    play: '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 5.65c0-1.08 1.18-1.74 2.1-1.18l9.85 5.95c.9.54.9 1.84 0 2.38l-9.85 5.95c-.92.56-2.1-.1-2.1-1.18V5.65z"/></svg>',
-    pause: '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="6.2" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.6" y="4.5" width="4.2" height="15" rx="1.6"/></svg>',
-    prev: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11.6 12.75a.88.88 0 0 1 0-1.5l7.25-4.46c.6-.37 1.35.06 1.35.75v8.92c0 .69-.75 1.12-1.35.75l-7.25-4.46zm-8.4 0a.88.88 0 0 1 0-1.5l7.25-4.46c.6-.37 1.35.06 1.35.75v8.92c0 .69-.75 1.12-1.35.75L3.2 12.75z"/></svg>',
-    next: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.4 11.25a.88.88 0 0 1 0 1.5l-7.25 4.46c-.6.37-1.35-.06-1.35-.75V7.54c0-.69.75-1.12 1.35-.75l7.25 4.46zm8.4 0a.88.88 0 0 1 0 1.5l-7.25 4.46c-.6.37-1.35-.06-1.35-.75V7.54c0-.69.75-1.12 1.35-.75l7.25 4.46z"/></svg>',
-    shuffle: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>',
-    repeat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
-    heart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
-  };
-
   let lyOverlay = null;
   let lyEls = {};
   let lyState = {
@@ -439,9 +493,9 @@
     img.onload = () => {
       try {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.filter = "blur(8px) saturate(160%)";
+        ctx.filter = "blur(10px) saturate(140%)";
         ctx.drawImage(img, -8, -8, canvas.width + 16, canvas.height + 16);
-        canvas.style.opacity = "0.48";
+        canvas.style.opacity = "0.22";
       } catch {
         canvas.style.opacity = "0";
       }
@@ -463,10 +517,19 @@
     bgCanvas.className = "aether-ly-bg-canvas";
     bgCanvas.width = 64;
     bgCanvas.height = 64;
-    const bgVig = document.createElement("div");
-    bgVig.className = "aether-ly-bg-vignette";
-    bg.append(bgCanvas, bgVig);
+    bg.appendChild(bgCanvas);
 
+    // Top-left Close (matching BitChord Image 2)
+    const closeWrap = document.createElement("div");
+    closeWrap.className = "aether-ly-close-tl";
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "aether-glass-btn aether-glass-btn--icon";
+    closeBtn.title = "Close Lyrics (Esc)";
+    closeBtn.innerHTML = ICONS.close;
+    closeBtn.addEventListener("click", () => setLyricsOpen(false));
+    closeWrap.appendChild(closeBtn);
+
+    // Top-right Settings
     const topActions = document.createElement("div");
     topActions.className = "aether-ly-top-actions";
     const settingsBtn = document.createElement("button");
@@ -474,12 +537,7 @@
     settingsBtn.title = "Aether Settings (Alt + A)";
     settingsBtn.innerHTML = ICONS.gear;
     settingsBtn.addEventListener("click", () => openSettingsModal());
-    const closeBtn = document.createElement("button");
-    closeBtn.className = "aether-glass-btn aether-glass-btn--icon";
-    closeBtn.title = "Close Lyrics (Esc)";
-    closeBtn.innerHTML = ICONS.close;
-    closeBtn.addEventListener("click", () => setLyricsOpen(false));
-    topActions.append(settingsBtn, closeBtn);
+    topActions.appendChild(settingsBtn);
 
     const left = document.createElement("div");
     left.className = "aether-ly-left";
@@ -500,8 +558,10 @@
     artistEl.className = "aether-ly-artist";
     titles.append(titleEl, artistEl);
 
+    const metaBtns = document.createElement("div");
+    metaBtns.className = "aether-ly-meta-btns";
     const heartBtn = document.createElement("button");
-    heartBtn.className = "aether-ly-heart";
+    heartBtn.className = "aether-ly-circle-btn";
     heartBtn.title = "Like / Save Track";
     heartBtn.innerHTML = ICONS.heart;
     heartBtn.addEventListener("click", () => {
@@ -510,7 +570,13 @@
         setTimeout(syncLyricsTransportState, 140);
       } catch {}
     });
-    meta.append(titles, heartBtn);
+    const moreBtn = document.createElement("button");
+    moreBtn.className = "aether-ly-circle-btn";
+    moreBtn.title = "Aether Settings";
+    moreBtn.innerHTML = ICONS.gear;
+    moreBtn.addEventListener("click", () => openSettingsModal());
+    metaBtns.append(heartBtn, moreBtn);
+    meta.append(titles, metaBtns);
 
     const progWrap = document.createElement("div");
     progWrap.className = "aether-ly-progress-wrap";
@@ -615,15 +681,17 @@
     scrollEl.addEventListener("touchstart", markManualScroll, { passive: true });
 
     right.append(scrollEl, resyncBtn);
-    lyOverlay.append(bg, topActions, left, right);
+    lyOverlay.append(bg, closeWrap, topActions, left, right);
     document.body.appendChild(lyOverlay);
 
     lyEls = { bgCanvas, coverImg, titleEl, artistEl, heartBtn, elapsedEl, remainEl, shuffleBtn, playBtn, repeatBtn, scrollEl, resyncBtn };
   }
 
   function syncLyricsTransportState() {
+    let playing = false;
+    try { playing = Boolean(Spicetify.Player.isPlaying()); } catch {}
+    document.documentElement.setAttribute("data-aether-playing", playing ? "true" : "false");
     if (!lyOverlay) return;
-    const playing = Boolean(Spicetify.Player.isPlaying());
     lyOverlay.setAttribute("data-playing", playing ? "true" : "false");
     lyEls.playBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
     try {
@@ -746,13 +814,13 @@
     return best;
   }
 
-  /* Centers active line cleanly around Apple Music's 40% vertical focal point */
+  /* Aligns active lyric smoothly beside the cover art (BitChord Image 2) */
   function glideScrollToIndex(idx, instant = false) {
     const node = lyState.lineNodes[idx];
     const sc = lyEls.scrollEl;
     if (!node || !sc) return;
 
-    const target = Math.max(0, node.offsetTop - sc.clientHeight * 0.4 + node.offsetHeight * 0.5);
+    const target = Math.max(0, node.offsetTop - sc.clientHeight * 0.34 + node.offsetHeight * 0.5);
     if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = 0; }
     if (instant) { sc.scrollTop = target; return; }
 
