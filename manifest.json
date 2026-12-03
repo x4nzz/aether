@@ -4,18 +4,11 @@
     "description": "BitChord & Apple Music Liquid Glass theme for Spotify with floating capsule player, 60fps glowing progress bars, and elastic synced lyrics.",
     "preview": "screenshots/preview.png",
     "readme": "README.md",
-    "usercss": "Aether/user.css",
-    "schemes": "Aether/color.ini",
+    "usercss": "user.css",
+    "schemes": "color.ini",
     "include": [
-      "https://raw.githubusercontent.com/x4nzz/aether/main/Aether/theme.js"
+      "https://raw.githubusercontent.com/x4nzz/aether/main/theme.js"
     ],
-    "tags": [
-      "apple music",
-      "bitchord",
-      "liquid glass",
-      "glassmorphism",
-      "lyrics",
-      "dynamic"
-    ]
+    "tags": ["apple music", "bitchord", "liquid glass", "glassmorphism", "lyrics", "dynamic"]
   }
 ]
