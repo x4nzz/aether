@@ -11,16 +11,14 @@
   }
 
   const BITCHORD_ACCENT = "#FA243C";
-  const STORAGE_KEY = "aether:settings:v2";
+  const STORAGE_KEY = "aether:settings:v3";
   const DEFAULT_SETTINGS = {
     accentMode: "bitchord",     // "bitchord" | "dynamic"
     barColorMode: "album",      // "album" | "accent" | "white" | "custom"
     barCustomColor: "#FA243C",
     barStyle: "shimmer",        // "shimmer" | "clean"
     playerMode: "minimal",      // "minimal" | "full"
-    glassStyle: "liquid",       // "liquid" | "frosted"
-    ambientMotion: true,
-    blurLyrics: true
+    glassStyle: "liquid"        // "liquid" | "frosted"
   };
 
   function loadSettings() {
@@ -113,9 +111,6 @@
   }
 
   let backdropEl = null;
-  let bgLayers = [];
-  let activeBgLayer = 0;
-  let currentCoverUrl = "";
   let currentTrackUri = "";
   let lastAlbumColors = { c1: BITCHORD_ACCENT, c2: "#FF8A5C", c3: "#5E5CE6" };
 
@@ -123,41 +118,7 @@
     if (backdropEl && document.body.contains(backdropEl)) return;
     backdropEl = document.createElement("div");
     backdropEl.id = "aether-backdrop";
-    const imgA = document.createElement("img");
-    imgA.className = "aether-bg-layer";
-    imgA.alt = "";
-    const imgB = document.createElement("img");
-    imgB.className = "aether-bg-layer";
-    imgB.alt = "";
-    const orb1 = document.createElement("div");
-    orb1.className = "aether-orb aether-orb--1";
-    const orb2 = document.createElement("div");
-    orb2.className = "aether-orb aether-orb--2";
-    const orb3 = document.createElement("div");
-    orb3.className = "aether-orb aether-orb--3";
-    const scrim = document.createElement("div");
-    scrim.className = "aether-scrim";
-    backdropEl.append(imgA, imgB, orb1, orb2, orb3, scrim);
     document.body.prepend(backdropEl);
-    bgLayers = [imgA, imgB];
-  }
-
-  function swapBackdropImage(url) {
-    ensureBackdrop();
-    if (!url || url === currentCoverUrl) return;
-    currentCoverUrl = url;
-    const nextIdx = activeBgLayer === 0 ? 1 : 0;
-    const nextImg = bgLayers[nextIdx];
-    const prevImg = bgLayers[activeBgLayer];
-    const loader = new Image();
-    loader.onload = () => {
-      if (currentCoverUrl !== url) return;
-      nextImg.src = url;
-      nextImg.classList.add("is-visible");
-      prevImg.classList.remove("is-visible");
-      activeBgLayer = nextIdx;
-    };
-    loader.src = url;
   }
 
   function applyAccentColor(hex) {
@@ -189,10 +150,10 @@
     const rgb = hexToRgb(baseHex) || [250, 36, 60];
     const tipRgb = hexToRgb(tipHex) || mixWithWhite(rgb, isDark ? 0.42 : 0.25);
 
-    root.setProperty("--aether-bar-c1", `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.86)`);
+    root.setProperty("--aether-bar-c1", `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.88)`);
     root.setProperty("--aether-bar-c2", `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
     root.setProperty("--aether-bar-c3", `rgb(${tipRgb[0]}, ${tipRgb[1]}, ${tipRgb[2]})`);
-    root.setProperty("--aether-bar-glow", `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.48)`);
+    root.setProperty("--aether-bar-glow", `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.44)`);
   }
 
   async function updatePaletteForTrack(item) {
@@ -214,9 +175,9 @@
       const r2 = hexToRgb(c2) || [255, 138, 92];
       const r3 = hexToRgb(c3) || [94, 92, 230];
       const root = document.documentElement.style;
-      root.setProperty("--aether-c1", `rgba(${r1[0]}, ${r1[1]}, ${r1[2]}, 0.38)`);
-      root.setProperty("--aether-c2", `rgba(${r2[0]}, ${r2[1]}, ${r2[2]}, 0.28)`);
-      root.setProperty("--aether-c3", `rgba(${r3[0]}, ${r3[1]}, ${r3[2]}, 0.25)`);
+      root.setProperty("--aether-c1", `rgba(${r1[0]}, ${r1[1]}, ${r1[2]}, 0.28)`);
+      root.setProperty("--aether-c2", `rgba(${r2[0]}, ${r2[1]}, ${r2[2]}, 0.2)`);
+      root.setProperty("--aether-c3", `rgba(${r3[0]}, ${r3[1]}, ${r3[2]}, 0.18)`);
       applyAccentColor(settings.accentMode === "dynamic" ? ensureReadableAccent(c1, isDark) : BITCHORD_ACCENT);
     } catch {
       applyAccentColor(BITCHORD_ACCENT);
@@ -224,102 +185,68 @@
     applyProgressBarPalette(isDark);
   }
 
-  let tagScheduled = false;
+  /* Lightweight on-demand DOM tagger (NO MutationObserver on document.body!) */
   function tagLayoutContainers() {
-    if (tagScheduled) return;
-    tagScheduled = true;
-    requestAnimationFrame(() => {
-      tagScheduled = false;
-      const globalNav = document.querySelector(".Root__globalNav") || document.querySelector('[data-testid="global-nav-bar"]');
-      if (globalNav) globalNav.setAttribute("data-aether-role", "global-nav");
-      const leftSidebar = document.querySelector(".Root__nav-bar") || document.getElementById("Desktop_LeftSidebar_Id");
-      if (leftSidebar) leftSidebar.setAttribute("data-aether-role", "left-sidebar");
-      const rightSidebar = document.querySelector(".Root__right-sidebar") || document.getElementById("Desktop_PanelContainer_Id");
-      if (rightSidebar) rightSidebar.setAttribute("data-aether-role", "right-sidebar");
-      const mainView = document.querySelector(".Root__main-view") || document.querySelector("main")?.closest(".Root__top-container > div");
-      if (mainView) mainView.setAttribute("data-aether-role", "main-view");
+    const globalNav = document.querySelector(".Root__globalNav") || document.querySelector('[data-testid="global-nav-bar"]');
+    if (globalNav) globalNav.setAttribute("data-aether-role", "global-nav");
+    const leftSidebar = document.querySelector(".Root__nav-bar") || document.getElementById("Desktop_LeftSidebar_Id");
+    if (leftSidebar) leftSidebar.setAttribute("data-aether-role", "left-sidebar");
+    const rightSidebar = document.querySelector(".Root__right-sidebar") || document.getElementById("Desktop_PanelContainer_Id");
+    if (rightSidebar) rightSidebar.setAttribute("data-aether-role", "right-sidebar");
+    const mainView = document.querySelector(".Root__main-view") || document.querySelector("main")?.closest(".Root__top-container > div");
+    if (mainView) mainView.setAttribute("data-aether-role", "main-view");
 
-      // Self-healing tagger for Search Dropdown so background never bleeds through
+    const nativeLyricsBtn = document.querySelector('button[data-testid="lyrics-button"]');
+    if (nativeLyricsBtn) {
+      nativeLyricsBtn.classList.toggle("is-aether-active", lyState.open);
+      nativeLyricsBtn.setAttribute("aria-pressed", lyState.open ? "true" : "false");
+    }
+
+    const playerOuter = document.querySelector(".Root__now-playing-bar") || document.querySelector('footer[data-testid="now-playing-bar"]');
+    if (playerOuter) {
+      playerOuter.setAttribute("data-aether-role", "player-outer");
+      const pill =
+        playerOuter.querySelector(".main-nowPlayingBar-container") ||
+        playerOuter.querySelector('[data-testid="now-playing-bar"] > div') ||
+        playerOuter.firstElementChild;
+      if (pill && pill !== playerOuter) {
+        pill.setAttribute("data-aether-role", "player-pill");
+        if (!pill.querySelector("#aether-pill-aura")) {
+          const aura = document.createElement("div");
+          aura.id = "aether-pill-aura";
+          pill.prepend(aura);
+        }
+        if (!pill.dataset.aetherGlintBound) {
+          pill.dataset.aetherGlintBound = "1";
+          pill.addEventListener("pointermove", (e) => {
+            if (settings.glassStyle === "frosted") return;
+            const rect = pill.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            pill.style.setProperty("--aether-mx", (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + "%");
+            pill.style.setProperty("--aether-my", (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + "%");
+          });
+        }
+      }
+    }
+  }
+
+  function tagSearchPopoverSoon() {
+    setTimeout(() => {
       const recentSearchEl = document.querySelector('[aria-label*="Recent searches" i], [data-testid="recent-searches"], [data-testid="search-results-popover"]');
-      if (recentSearchEl) {
-        const popover = recentSearchEl.closest('[data-floating-ui-portal] > div, [role="listbox"], .main-globalNav-searchSection > div > div') || recentSearchEl;
-        const rect = popover.getBoundingClientRect();
-        if (rect.width > 120 && rect.width < window.innerWidth * 0.8) {
-          popover.setAttribute("data-aether-role", "search-popover");
-        }
-      }
-
-      // Sync active state on Spotify's native Lyrics button (since Aether replaces it)
-      const nativeLyricsBtn = document.querySelector('button[data-testid="lyrics-button"]');
-      if (nativeLyricsBtn) {
-        nativeLyricsBtn.classList.toggle("is-aether-active", lyState.open);
-        nativeLyricsBtn.setAttribute("aria-pressed", lyState.open ? "true" : "false");
-      }
-
-      // Floating Player Pill
-      const playerOuter = document.querySelector(".Root__now-playing-bar") || document.querySelector('footer[data-testid="now-playing-bar"]');
-      if (playerOuter) {
-        playerOuter.setAttribute("data-aether-role", "player-outer");
-        const pill =
-          playerOuter.querySelector(".main-nowPlayingBar-container") ||
-          playerOuter.querySelector('[data-testid="now-playing-bar"] > div') ||
-          playerOuter.firstElementChild;
-        if (pill && pill !== playerOuter) {
-          pill.setAttribute("data-aether-role", "player-pill");
-          if (!pill.querySelector("#aether-pill-aura")) {
-            const aura = document.createElement("div");
-            aura.id = "aether-pill-aura";
-            pill.prepend(aura);
-          }
-          if (!pill.querySelector("#aether-pill-liquid-line")) {
-            const line = document.createElement("div");
-            line.id = "aether-pill-liquid-line";
-            const fill = document.createElement("div");
-            fill.id = "aether-pill-liquid-line-fill";
-            line.appendChild(fill);
-            pill.appendChild(line);
-          }
-          if (!pill.dataset.aetherGlintBound) {
-            pill.dataset.aetherGlintBound = "1";
-            pill.addEventListener("pointermove", (e) => {
-              const rect = pill.getBoundingClientRect();
-              if (!rect.width || !rect.height) return;
-              pill.style.setProperty("--aether-mx", (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + "%");
-              pill.style.setProperty("--aether-my", (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + "%");
-            });
-          }
-        }
-      }
-    });
+      if (!recentSearchEl) return;
+      const popover = recentSearchEl.closest('[data-floating-ui-portal] > div, [role="listbox"], .main-globalNav-searchSection > div > div') || recentSearchEl;
+      popover.setAttribute("data-aether-role", "search-popover");
+    }, 60);
   }
 
-  let anchorPosMs = 0;
-  let anchorPerfMs = performance.now();
-  let durationMs = 1;
-  let isPlaying = false;
-  let rafId = 0;
-  let lastFrameMs = performance.now();
-
-  function syncClockFromPlayer() {
-    try {
-      anchorPosMs = Spicetify.Player.getProgress() || 0;
-      durationMs = Math.max(1, Spicetify.Player.getDuration() || 1);
-      isPlaying = Boolean(Spicetify.Player.isPlaying());
-      anchorPerfMs = performance.now();
-      document.documentElement.setAttribute("data-aether-playing", isPlaying ? "true" : "false");
-    } catch {}
-  }
-
-  function getInterpolatedMs() {
-    if (!isPlaying) return Math.min(durationMs, Math.max(0, anchorPosMs));
-    return Math.min(durationMs, Math.max(0, anchorPosMs + (performance.now() - anchorPerfMs)));
-  }
-
+  /* --------------------------------------------------------------------------
+     LYRICS FETCHERS & PARSER
+     -------------------------------------------------------------------------- */
   const lyricsCache = new Map();
   let lyricsLoadToken = 0;
 
   function cacheSet(key, val) {
-    if (lyricsCache.size > 50) lyricsCache.delete(lyricsCache.keys().next().value);
+    if (lyricsCache.size > 40) lyricsCache.delete(lyricsCache.keys().next().value);
     lyricsCache.set(key, val);
   }
 
@@ -474,11 +401,14 @@
     return empty;
   }
 
+  /* --------------------------------------------------------------------------
+     LOW-OVERHEAD LYRICS STAGE (TICKING ONLY WHEN OPEN, BURST SCROLL ONLY)
+     -------------------------------------------------------------------------- */
   const ICONS = {
     close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
     gear: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-    play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>',
-    pause: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>',
+    play: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>',
+    pause: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>',
     prev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>',
     next: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
     shuffle: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
@@ -495,9 +425,31 @@
     lineNodes: [],
     activeIdx: -1,
     manualScrollUntil: 0,
-    scrollTargetTop: 0,
     draggingScrub: false
   };
+  let lyTickTimer = 0;
+  let scrollAnimId = 0;
+
+  function drawTinyBlurredCover(url) {
+    if (!lyEls.bgCanvas || !url) return;
+    const canvas = lyEls.bgCanvas;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.filter = "blur(8px) saturate(160%)";
+        ctx.drawImage(img, -8, -8, canvas.width + 16, canvas.height + 16);
+        canvas.style.opacity = "0.48";
+      } catch {
+        canvas.style.opacity = "0";
+      }
+    };
+    img.onerror = () => { canvas.style.opacity = "0"; };
+    img.src = url;
+  }
 
   function buildLyricsOverlay() {
     if (lyOverlay) return;
@@ -508,14 +460,13 @@
 
     const bg = document.createElement("div");
     bg.className = "aether-ly-bg";
-    const bgImg = document.createElement("img");
-    bgImg.className = "aether-ly-bg-img";
-    bgImg.alt = "";
-    const bgMesh = document.createElement("div");
-    bgMesh.className = "aether-ly-bg-mesh";
+    const bgCanvas = document.createElement("canvas");
+    bgCanvas.className = "aether-ly-bg-canvas";
+    bgCanvas.width = 64;
+    bgCanvas.height = 64;
     const bgVig = document.createElement("div");
     bgVig.className = "aether-ly-bg-vignette";
-    bg.append(bgImg, bgMesh, bgVig);
+    bg.append(bgCanvas, bgVig);
 
     const topActions = document.createElement("div");
     topActions.className = "aether-ly-top-actions";
@@ -535,12 +486,10 @@
     left.className = "aether-ly-left";
     const coverWrap = document.createElement("div");
     coverWrap.className = "aether-ly-cover-wrap";
-    const coverGlow = document.createElement("div");
-    coverGlow.className = "aether-ly-cover-glow";
     const coverImg = document.createElement("img");
     coverImg.className = "aether-ly-cover";
     coverImg.alt = "";
-    coverWrap.append(coverGlow, coverImg);
+    coverWrap.appendChild(coverImg);
 
     const meta = document.createElement("div");
     meta.className = "aether-ly-meta";
@@ -594,27 +543,29 @@
       lyState.draggingScrub = true;
       scrub.classList.add("is-dragging");
       scrub.setPointerCapture(e.pointerId);
+      const dur = Math.max(1, Spicetify.Player.getDuration() || 1);
       const ratio = seekFromPointer(e.clientX);
       lyOverlay.style.setProperty("--aether-ly-p", ratio.toFixed(4));
-      elapsedEl.textContent = formatTime(ratio * durationMs);
-      remainEl.textContent = "-" + formatTime(durationMs - ratio * durationMs);
+      elapsedEl.textContent = formatTime(ratio * dur);
+      remainEl.textContent = "-" + formatTime(dur - ratio * dur);
     });
     scrub.addEventListener("pointermove", (e) => {
       if (!lyState.draggingScrub) return;
+      const dur = Math.max(1, Spicetify.Player.getDuration() || 1);
       const ratio = seekFromPointer(e.clientX);
       lyOverlay.style.setProperty("--aether-ly-p", ratio.toFixed(4));
-      elapsedEl.textContent = formatTime(ratio * durationMs);
-      remainEl.textContent = "-" + formatTime(durationMs - ratio * durationMs);
+      elapsedEl.textContent = formatTime(ratio * dur);
+      remainEl.textContent = "-" + formatTime(dur - ratio * dur);
     });
     const finishDrag = (e) => {
       if (!lyState.draggingScrub) return;
       lyState.draggingScrub = false;
       scrub.classList.remove("is-dragging");
-      const targetMs = Math.round(seekFromPointer(e.clientX) * durationMs);
+      const dur = Math.max(1, Spicetify.Player.getDuration() || 1);
+      const targetMs = Math.round(seekFromPointer(e.clientX) * dur);
       try {
         Spicetify.Player.seek(targetMs);
-        anchorPosMs = targetMs;
-        anchorPerfMs = performance.now();
+        tickLyrics();
       } catch {}
     };
     scrub.addEventListener("pointerup", finishDrag);
@@ -655,10 +606,11 @@
     resyncBtn.addEventListener("click", () => {
       lyState.manualScrollUntil = 0;
       resyncBtn.classList.remove("is-visible");
-      if (lyState.activeIdx >= 0) centerLineAtIndex(lyState.activeIdx, true);
+      if (lyState.activeIdx >= 0) glideScrollToIndex(lyState.activeIdx, false);
     });
     const markManualScroll = () => {
       if (lyState.kind !== "synced") return;
+      if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = 0; }
       lyState.manualScrollUntil = performance.now() + 4200;
       resyncBtn.classList.add("is-visible");
     };
@@ -669,7 +621,7 @@
     lyOverlay.append(bg, topActions, left, right);
     document.body.appendChild(lyOverlay);
 
-    lyEls = { bgImg, coverGlow, coverImg, titleEl, artistEl, heartBtn, elapsedEl, remainEl, shuffleBtn, playBtn, repeatBtn, scrollEl, resyncBtn };
+    lyEls = { bgCanvas, coverImg, titleEl, artistEl, heartBtn, elapsedEl, remainEl, shuffleBtn, playBtn, repeatBtn, scrollEl, resyncBtn };
   }
 
   function syncLyricsTransportState() {
@@ -757,9 +709,7 @@
           lyEls.resyncBtn.classList.remove("is-visible");
           try {
             Spicetify.Player.seek(line.timeMs);
-            anchorPosMs = line.timeMs;
-            anchorPerfMs = performance.now();
-            updateLyricsFrame(line.timeMs, true, 0.016);
+            setTimeout(tickLyrics, 40);
           } catch {}
         });
       }
@@ -768,7 +718,7 @@
     });
 
     lyEls.scrollEl.appendChild(frag);
-    if (payload.kind === "synced") updateLyricsFrame(getInterpolatedMs(), true, 0.016);
+    if (payload.kind === "synced") tickLyrics(true);
   }
 
   async function refreshLyricsOverlayForTrack(item) {
@@ -779,8 +729,7 @@
     lyEls.artistEl.textContent = item?.artists?.map((a) => a.name).join(", ") || "";
     if (cover) {
       lyEls.coverImg.src = cover;
-      lyEls.bgImg.src = cover;
-      lyEls.coverGlow.style.backgroundImage = `url("${cover}")`;
+      drawTinyBlurredCover(cover);
     }
     lyEls.scrollEl.innerHTML = "";
     renderEmptyState("Loading Lyrics…", "Syncing timing with track");
@@ -800,13 +749,33 @@
     return best;
   }
 
-  function centerLineAtIndex(idx, instant = false) {
+  /* Short burst scroll animation (340ms) — stops cleanly when finished */
+  function glideScrollToIndex(idx, instant = false) {
     const node = lyState.lineNodes[idx];
-    if (!node || !lyEls.scrollEl) return;
     const sc = lyEls.scrollEl;
+    if (!node || !sc) return;
+
     const target = Math.max(0, node.offsetTop - sc.clientHeight * 0.3 + node.offsetHeight * 0.5);
-    lyState.scrollTargetTop = target;
-    if (instant) sc.scrollTop = target;
+    if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = 0; }
+    if (instant) { sc.scrollTop = target; return; }
+
+    const startTop = sc.scrollTop;
+    const delta = target - startTop;
+    if (Math.abs(delta) < 1) return;
+
+    const startTime = performance.now();
+    const duration = 340;
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      sc.scrollTop = startTop + delta * eased;
+      if (t < 1 && lyState.open) {
+        scrollAnimId = requestAnimationFrame(step);
+      } else {
+        scrollAnimId = 0;
+      }
+    };
+    scrollAnimId = requestAnimationFrame(step);
   }
 
   function applyLineDepthClasses(activeIdx) {
@@ -817,46 +786,37 @@
       const isAct = i === activeIdx;
       el.classList.toggle("is-active", isAct);
       el.classList.toggle("is-passed", activeIdx >= 0 && i < activeIdx);
-
       if (el.classList.contains("aether-ly-line")) {
-        if (!settings.blurLyrics) {
-          el.setAttribute("data-dist", isAct ? "0" : "1");
-          el.style.filter = "blur(0px)";
-        } else {
-          el.style.filter = "";
-          if (dist <= 2) el.setAttribute("data-dist", String(dist));
-          else el.removeAttribute("data-dist");
-        }
-        el.style.setProperty("--stagger", `${dist <= 3 ? dist * 22 : 0}ms`);
+        if (dist <= 2) el.setAttribute("data-dist", String(dist));
+        else el.removeAttribute("data-dist");
       }
     }
   }
 
-  function updateLyricsFrame(posMs, forceSnap = false, dtSec = 0.016) {
-    if (!lyState.open || !lyOverlay) return;
+  function tickLyrics(forceInstant = false) {
+    if (!lyState.open || !lyOverlay || document.hidden) return;
+    let posMs = 0, durMs = 1;
+    try {
+      posMs = Spicetify.Player.getProgress() || 0;
+      durMs = Math.max(1, Spicetify.Player.getDuration() || 1);
+    } catch {}
+
     if (!lyState.draggingScrub) {
-      const ratio = durationMs > 0 ? Math.min(1, Math.max(0, posMs / durationMs)) : 0;
+      const ratio = Math.min(1, Math.max(0, posMs / durMs));
       lyOverlay.style.setProperty("--aether-ly-p", ratio.toFixed(4));
       lyEls.elapsedEl.textContent = formatTime(posMs);
-      lyEls.remainEl.textContent = "-" + formatTime(Math.max(0, durationMs - posMs));
+      lyEls.remainEl.textContent = "-" + formatTime(Math.max(0, durMs - posMs));
     }
+
     if (lyState.kind !== "synced" || !lyState.lines.length) return;
 
     const nextIdx = findActiveLineIndex(lyState.lines, posMs);
     if (nextIdx !== lyState.activeIdx) {
       lyState.activeIdx = nextIdx;
       applyLineDepthClasses(nextIdx);
-      if (nextIdx >= 0 && performance.now() > lyState.manualScrollUntil) centerLineAtIndex(nextIdx, forceSnap);
-    }
-
-    // Frame-rate independent exponential spring scroll (fast & silky at 60/120/240Hz)
-    if (lyState.activeIdx >= 0 && performance.now() > lyState.manualScrollUntil && !forceSnap) {
-      lyEls.resyncBtn.classList.remove("is-visible");
-      const sc = lyEls.scrollEl;
-      const diff = lyState.scrollTargetTop - sc.scrollTop;
-      if (Math.abs(diff) > 0.4) {
-        const factor = 1 - Math.exp(-13 * dtSec);
-        sc.scrollTop += diff * factor;
+      if (nextIdx >= 0 && performance.now() > lyState.manualScrollUntil) {
+        lyEls.resyncBtn.classList.remove("is-visible");
+        glideScrollToIndex(nextIdx, forceInstant);
       }
     }
 
@@ -878,6 +838,19 @@
     }
   }
 
+  function startLyricsTicker() {
+    if (lyTickTimer) return;
+    lyTickTimer = setInterval(() => {
+      if (!lyState.open || document.hidden) return;
+      tickLyrics(false);
+    }, 110);
+  }
+
+  function stopLyricsTicker() {
+    if (lyTickTimer) { clearInterval(lyTickTimer); lyTickTimer = 0; }
+    if (scrollAnimId) { cancelAnimationFrame(scrollAnimId); scrollAnimId = 0; }
+  }
+
   function setLyricsOpen(open) {
     buildLyricsOverlay();
     const next = Boolean(open);
@@ -886,36 +859,16 @@
     lyOverlay.classList.toggle("is-open", next);
     tagLayoutContainers();
     if (next) {
-      syncClockFromPlayer();
       syncLyricsTransportState();
       refreshLyricsOverlayForTrack(Spicetify.Player.data?.item);
-      lastFrameMs = performance.now();
-      startAnimationLoop();
-    }
-  }
-
-  function animationStep(now) {
-    rafId = 0;
-    if (document.hidden) return;
-    const dtSec = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
-    lastFrameMs = now;
-
-    const posMs = getInterpolatedMs();
-    const ratio = durationMs > 0 ? Math.min(1, Math.max(0, posMs / durationMs)) : 0;
-    document.documentElement.style.setProperty("--aether-progress-ratio", ratio.toFixed(4));
-    if (lyState.open) updateLyricsFrame(posMs, false, dtSec);
-    if (isPlaying || lyState.open) rafId = requestAnimationFrame(animationStep);
-  }
-
-  function startAnimationLoop() {
-    if (!rafId && !document.hidden) {
-      lastFrameMs = performance.now();
-      rafId = requestAnimationFrame(animationStep);
+      startLyricsTicker();
+    } else {
+      stopLyricsTicker();
     }
   }
 
   /* --------------------------------------------------------------------------
-     SETTINGS MODAL (WITH PROGRESS BAR COLOR PICKER & PLAYER CLUTTER TOGGLE)
+     SETTINGS MODAL (PROGRESS BAR COLOR PICKER + PLAYER CLUTTER TOGGLE)
      -------------------------------------------------------------------------- */
   let settingsModalEl = null;
   let customRowEl = null;
@@ -923,11 +876,9 @@
   function applySettingsToDOM() {
     const html = document.documentElement;
     html.setAttribute("data-aether-glass", settings.glassStyle);
-    html.setAttribute("data-aether-motion", settings.ambientMotion ? "on" : "off");
     html.setAttribute("data-aether-bar-style", settings.barStyle);
     html.setAttribute("data-aether-player", settings.playerMode);
     updatePaletteForTrack(Spicetify.Player.data?.item);
-    if (lyState.open) applyLineDepthClasses(lyState.activeIdx);
     if (customRowEl) customRowEl.style.display = settings.barColorMode === "custom" ? "flex" : "none";
   }
 
@@ -994,7 +945,6 @@
       )
     );
 
-    // Custom Swatches + Hex Color Picker
     customRowEl = document.createElement("div");
     customRowEl.className = "aether-setting-row";
     customRowEl.style.display = settings.barColorMode === "custom" ? "flex" : "none";
@@ -1004,7 +954,7 @@
     cLbl.textContent = "Custom Bar Color";
     const cDesc = document.createElement("div");
     cDesc.className = "aether-setting-desc";
-    cDesc.textContent = "Choose a preset or use the color wheel";
+    cDesc.textContent = "Pick a preset or custom hex";
     cLeft.append(cLbl, cDesc);
 
     const swatchWrap = document.createElement("div");
@@ -1047,12 +997,10 @@
     customRowEl.append(cLeft, swatchWrap);
     card.appendChild(customRowEl);
 
-    card.appendChild(makeSegRow("Progress Bar Effect", "Liquid shimmer glow or clean solid bar", [["shimmer", "Liquid"], ["clean", "Clean"]], () => settings.barStyle, (v) => (settings.barStyle = v)));
+    card.appendChild(makeSegRow("Progress Bar Effect", "Soft glow gradient or solid clean bar", [["shimmer", "Glow"], ["clean", "Clean"]], () => settings.barStyle, (v) => (settings.barStyle = v)));
     card.appendChild(makeSegRow("Player Controls", "Hide redundant icons for a clean Apple pill", [["minimal", "Minimal"], ["full", "Full"]], () => settings.playerMode, (v) => (settings.playerMode = v)));
     card.appendChild(makeSegRow("Theme Accent", "BitChord Crimson or dynamic cover tint", [["bitchord", "BitChord"], ["dynamic", "Dynamic"]], () => settings.accentMode, (v) => (settings.accentMode = v)));
     card.appendChild(makeSegRow("Glass Style", "Pointer specular refraction vs frosted", [["liquid", "Liquid"], ["frosted", "Frosted"]], () => settings.glassStyle, (v) => (settings.glassStyle = v)));
-    card.appendChild(makeSegRow("Ambient Motion", "Slow cover art orbs in background", [[true, "On"], [false, "Off"]], () => settings.ambientMotion, (v) => (settings.ambientMotion = v)));
-    card.appendChild(makeSegRow("Lyrics Depth Blur", "Focus blur on inactive lyrics lines", [[true, "On"], [false, "Off"]], () => settings.blurLyrics, (v) => (settings.blurLyrics = v)));
 
     settingsModalEl.appendChild(card);
     settingsModalEl.addEventListener("click", (e) => { if (e.target === settingsModalEl) closeSettingsModal(); });
@@ -1063,7 +1011,6 @@
   function closeSettingsModal() { if (settingsModalEl) settingsModalEl.classList.remove("is-open"); }
 
   function hookNativeLyricsAndMenus() {
-    // Intercept Spotify's built-in Lyrics button so ONE button opens Aether Lyrics
     document.addEventListener(
       "click",
       (e) => {
@@ -1076,9 +1023,15 @@
       true
     );
 
-    // If anything navigates to /lyrics route, open Aether Lyrics and bounce back
+    document.addEventListener("focusin", (e) => {
+      if (e.target?.matches?.('[data-testid="search-input"], .main-globalNav-searchInputContainer input')) {
+        tagSearchPopoverSoon();
+      }
+    });
+
     try {
       Spicetify.Platform.History.listen((loc) => {
+        setTimeout(tagLayoutContainers, 80);
         if (loc?.pathname === "/lyrics") {
           setLyricsOpen(true);
           try { Spicetify.Platform.History.goBack(); } catch {}
@@ -1086,7 +1039,6 @@
       });
     } catch {}
 
-    // Profile menu fallback
     try {
       if (Spicetify.Menu?.SubMenu && Spicetify.Menu?.Item) {
         new Spicetify.Menu.SubMenu("Aether (BitChord)", [
@@ -1099,16 +1051,12 @@
 
   function handleTrackChange() {
     const item = Spicetify.Player.data?.item;
-    syncClockFromPlayer();
     syncLyricsTransportState();
     tagLayoutContainers();
     const uri = item?.uri || "";
-    const cover = resolveArtworkUrl(item);
-    if (cover) swapBackdropImage(cover);
     updatePaletteForTrack(item);
     if (lyState.open && uri !== currentTrackUri) refreshLyricsOverlayForTrack(item);
     currentTrackUri = uri;
-    startAnimationLoop();
   }
 
   ensureBackdrop();
@@ -1117,11 +1065,11 @@
   hookNativeLyricsAndMenus();
   handleTrackChange();
 
-  new MutationObserver(() => tagLayoutContainers()).observe(document.body, { childList: true, subtree: true });
   Spicetify.Player.addEventListener("songchange", handleTrackChange);
-  Spicetify.Player.addEventListener("onplaypause", () => { syncClockFromPlayer(); syncLyricsTransportState(); startAnimationLoop(); });
-  Spicetify.Player.addEventListener("onprogress", () => syncClockFromPlayer());
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { syncClockFromPlayer(); startAnimationLoop(); } });
+  Spicetify.Player.addEventListener("onplaypause", () => syncLyricsTransportState());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && lyState.open) tickLyrics(true);
+  });
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
